@@ -25,6 +25,7 @@ export function FotoPerfil({ uid, nome, urlInicial }: { uid: string; nome: strin
       setEnviando(false);
       return;
     }
+    let enviou = false;
     try {
       const supabase = clienteNavegador();
       const caminho = `${uid}/avatar.webp`;
@@ -33,6 +34,7 @@ export function FotoPerfil({ uid, nome, urlInicial }: { uid: string; nome: strin
         setErro("Não foi possível enviar a foto. A foto anterior foi mantida.");
         return;
       }
+      enviou = true;
       if (!(await registrarFoto())) {
         setErro("A foto foi enviada, mas não conseguimos salvar no perfil. Tente de novo.");
         return;
@@ -40,7 +42,7 @@ export function FotoPerfil({ uid, nome, urlInicial }: { uid: string; nome: strin
       const { data } = await supabase.storage.from("avatars").createSignedUrl(caminho, 3600);
       if (data) setUrl(`${data.signedUrl}${data.signedUrl.includes("?") ? "&" : "?"}v=${Date.now()}`);
     } catch {
-      setErro("Não foi possível enviar a foto. A foto anterior foi mantida.");
+      setErro(enviou ? "A foto foi enviada, mas não conseguimos salvar no perfil. Tente de novo." : "Não foi possível enviar a foto. A foto anterior foi mantida.");
     } finally {
       setEnviando(false);
     }
