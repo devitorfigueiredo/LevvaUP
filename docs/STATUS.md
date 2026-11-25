@@ -11,6 +11,6 @@
 | 4 | Clientes Supabase e middleware | concluído |
 | 5 | Cadastro por e-mail, login e recuperação | concluído (testes manuais pendentes: projeto Supabase) |
 | 6 | Google e completar perfil | concluído (testes manuais pendentes: projeto Supabase + credenciais Google) |
-| 7 | Menu de 5 telas, perfil e foto | a fazer |
+| 7 | Menu de 5 telas, perfil e foto | concluído (testes manuais pendentes: projeto Supabase + celular) |
 | 8 | Minha conta, termos e privacidade | a fazer |
 | 9 | Publicar | a fazer |

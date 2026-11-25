@@ -40,3 +40,43 @@ export function validarCompletarPerfil(
   if (!d.aceite) e.aceite = "É preciso aceitar os termos e a política de privacidade";
   return e;
 }
+
+export const OBJETIVOS: Record<Objetivo, string> = {
+  manutencao: "Manutenção",
+  condicionamento: "Condicionamento",
+  forca: "Força",
+  mobilidade: "Mobilidade",
+  habitos: "Hábitos",
+  sono: "Sono",
+  perda_peso_moderada: "Perda de peso moderada",
+};
+
+type CampoPerfil = "nome" | "altura" | "peso" | "objetivo";
+
+export function validarPerfil(f: Record<CampoPerfil, string>): {
+  erros: Partial<Record<CampoPerfil, string>>;
+  valores: { nome: string; altura_cm: number | null; peso_kg: number | null; objetivo: Objetivo | null };
+} {
+  const erros: Partial<Record<CampoPerfil, string>> = {};
+  const nome = f.nome.trim();
+  if (!nome) erros.nome = "Informe seu nome";
+  else if (nome.length > 120) erros.nome = "O nome deve ter até 120 caracteres";
+
+  let altura_cm: number | null = null;
+  const a = f.altura.trim();
+  if (a) {
+    altura_cm = /^\d+$/.test(a) ? Number(a) : NaN;
+    if (!(altura_cm >= 50 && altura_cm <= 260)) { erros.altura = "Altura entre 50 e 260 cm"; altura_cm = null; }
+  }
+
+  let peso_kg: number | null = null;
+  const p = f.peso.trim().replace(",", ".");
+  if (p) {
+    peso_kg = /^\d+(\.\d+)?$/.test(p) ? Math.round(Number(p) * 10) / 10 : NaN;
+    if (!(peso_kg >= 20 && peso_kg <= 400)) { erros.peso = "Peso entre 20 e 400 kg"; peso_kg = null; }
+  }
+
+  const objetivo = Object.hasOwn(OBJETIVOS, f.objetivo) ? (f.objetivo as Objetivo) : null;
+  if (!objetivo) erros.objetivo = "Escolha um objetivo";
+  return { erros, valores: { nome, altura_cm, peso_kg, objetivo } };
+}
