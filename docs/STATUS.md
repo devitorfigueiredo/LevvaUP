@@ -8,7 +8,7 @@
 | 1 | Esqueleto, visual base e documentação | concluído |
 | 2 | Regras puras: senha, CPF, idade | concluído |
 | 3 | Banco, RLS, bucket e gate | bloqueado: falta criar projeto Supabase (migração pronta, teste RLS pulado) |
-| 4 | Clientes Supabase e middleware | a fazer |
+| 4 | Clientes Supabase e middleware | concluído |
 | 5 | Cadastro por e-mail, login e recuperação | a fazer |
 | 6 | Google e completar perfil | a fazer |
 | 7 | Menu de 5 telas, perfil e foto | a fazer |

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { idadeEm, maiorDeIdade } from "@/lib/idade";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { hojeEmSaoPaulo, idadeEm, maiorDeIdade } from "@/lib/idade";
 
 const hoje = new Date(2026, 10, 25); // 2026-11-25
 
@@ -15,5 +15,15 @@ describe("idade", () => {
   });
   it("data inválida não é maior de idade", () => {
     expect(maiorDeIdade("data-ruim", hoje)).toBe(false);
+  });
+});
+
+describe("hojeEmSaoPaulo", () => {
+  afterEach(() => vi.useRealTimers());
+  it("ainda é dia 25 em São Paulo quando em UTC já é dia 26", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-26T02:30:00Z"));
+    const d = hojeEmSaoPaulo();
+    expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 10, 25]);
   });
 });

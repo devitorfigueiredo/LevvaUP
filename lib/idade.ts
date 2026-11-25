@@ -17,3 +17,12 @@ export function idadeEm(nascimento: string, hoje: Date): number {
 export function maiorDeIdade(nascimento: string, hoje: Date = new Date()): boolean {
   return idadeEm(nascimento, hoje) >= 18;
 }
+
+// O servidor pode rodar em UTC: devolve um Date local cujo ano/mês/dia é a data de hoje em São Paulo.
+export function hojeEmSaoPaulo(): Date {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const n = (t: string) => Number(partes.find((p) => p.type === t)!.value);
+  return new Date(n("year"), n("month") - 1, n("day"));
+}
