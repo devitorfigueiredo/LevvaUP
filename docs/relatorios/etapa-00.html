@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório Etapa 00 — Vida em Família</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #1c2424; font-size: 10.5pt; line-height: 1.45; }
+  h1 { color: #0f4c4a; font-size: 20pt; margin: 0 0 2mm; }
+  h2 { color: #0f4c4a; font-size: 13pt; border-bottom: 1px solid #cfe0dd; padding-bottom: 1mm; margin: 7mm 0 2mm; }
+  h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+  .sub { color: #50605e; margin: 0 0 4mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cfe0dd; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #e8f2f0; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f5f4; padding: 0 1mm; }
+  .caixa { background: #f1f7f6; border-left: 3px solid #0f4c4a; padding: 2mm 3mm; margin: 3mm 0; }
+  .alerta { background: #fff6e6; border-left: 3px solid #c9822b; padding: 2mm 3mm; margin: 3mm 0; }
+  .telas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .telas figure { margin: 0; break-inside: avoid; }
+  .telas img { width: 100%; border: 1px solid #cfe0dd; border-radius: 2mm; }
+  figcaption { font-size: 8.5pt; color: #50605e; text-align: center; margin-top: 1mm; }
+  ul { margin: 1mm 0 2mm 5mm; padding-left: 3mm; }
+  .quebra { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Relatório — Etapa 00</h1>
+<p class="sub">Vida em Família (levvaup.com.br) · Mindmaster, documentação e organização do projeto · 25/11/2026</p>
+
+<div class="caixa"><b>Resumo.</b> A Etapa 00 foi concluída: a pasta <code>/docs</code> tem os 8 documentos pedidos, as regras permanentes estão registradas e há um ponto de restauração no Git (tag <code>etapa-00</code>). <b>Nenhuma funcionalidade foi alterada.</b> O projeto já tinha o código da fase 1 do PDF (login, perfil, navegação), feito antes destas regras. Ele foi analisado, preservado e passou a se chamar <b>Etapa 01</b>. Essa etapa aguarda aprovação e ainda não foi publicada.</div>
+
+<h2>1. O que foi desenvolvido nesta etapa</h2>
+<ul>
+  <li>Criados <code>ARCHITECTURE.md</code> (camadas, rotas, segurança, variáveis), <code>DATABASE.md</code> (tabelas, regras de acesso, gatilhos, storage) e <code>CHANGELOG.md</code>.</li>
+  <li>Atualizados <code>MINDMASTER.md</code> (regras permanentes, mapa dos módulos do PDF por etapa, dependências, situação), <code>ROADMAP.md</code> (etapas 00 a 05 com critérios de aceite), <code>STATUS.md</code>, <code>DECISIONS.md</code> e <code>TESTS.md</code>.</li>
+  <li>Etapas renumeradas: a fase 1 do PDF virou a Etapa 01, e as fases 2 a 5 viraram as Etapas 02 a 05.</li>
+  <li>Relatório (este PDF) e capturas das telas públicas em <code>docs/relatorios/</code>.</li>
+  <li>Ponto de restauração: commit e tag <code>etapa-00</code> no branch <code>fase-1</code>.</li>
+</ul>
+
+<h2>2. Mindmaster (resumo)</h2>
+<table>
+  <tr><th>Etapa</th><th>Escopo</th><th>Critério de aceite</th><th>Situação</th></tr>
+  <tr><td>00</td><td>Mindmaster e documentação</td><td>/docs completa, PDF, tag</td><td>Concluída, aguardando aprovação</td></tr>
+  <tr><td>01</td><td>Login, perfis, permissões, navegação, visual</td><td>Duas contas não acessam dados uma da outra</td><td>Código pronto e revisado; falta Supabase, Google, publicação</td></tr>
+  <tr><td>02</td><td>Catálogo, receitas, exercícios, mídia, painel admin</td><td>Publicar e editar conteúdo sem código</td><td>Não iniciada</td></tr>
+  <tr><td>03</td><td>Regras, triagem, cardápio, treinos, compras</td><td>Cálculos, alergias e bloqueios testados</td><td>Não iniciada</td></tr>
+  <tr><td>04</td><td>Diário, gráficos, exportação, PWA offline</td><td>Fluxo completo sem IA, testado no celular</td><td>Não iniciada</td></tr>
+  <tr><td>05</td><td>IA opcional, privacidade, backups, piloto</td><td>IA desligável, backup recuperado</td><td>Não iniciada</td></tr>
+</table>
+<p><b>Regras permanentes:</b> executar só a etapa autorizada; preservar o que foi aprovado; programação tradicional, sem IA nem API paga; documentação atualizada a cada mudança; segurança e privacidade em primeiro lugar; PDF, Mindmaster e tag Git ao fim de cada etapa.</p>
+<p><b>Dependências entre módulos:</b> a arquitetura e os dados (10, 11) sustentam todos os módulos. O perfil (02) vem antes de alimentação, movimento, sono e compras. A biblioteca (08) alimenta receitas e exercícios. Esses módulos alimentam o motor de regras (09), e a IA opcional fica por último.</p>
+
+<h2>3. Código existente analisado e preservado (Etapa 01)</h2>
+<table>
+  <tr><th>Parte</th><th>O que faz</th></tr>
+  <tr><td>Contas</td><td>Cadastro por e-mail (nome, e-mail, CPF, nascimento, senha forte) ou Google; só maiores de 18; confirmação por e-mail; recuperar senha; sair.</td></tr>
+  <tr><td>CPF</td><td>Nunca guardado: só um código irreversível (HMAC-SHA256), para impedir CPF repetido. Limite de 5 tentativas de cadastro a cada 10 min por IP.</td></tr>
+  <tr><td>Acesso</td><td>Sem login vai para /entrar; perfil incompleto vai para /completar-perfil. Regra única em <code>lib/rotas.ts</code>, com 16 casos testados.</td></tr>
+  <tr><td>Telas</td><td>Hoje, Alimentação, Movimento, Evolução (estas três "Em breve") e Mais: perfil com foto, minha conta, termos, privacidade.</td></tr>
+  <tr><td>LGPD</td><td>Baixar meus dados (JSON) e excluir conta, inclusive para quem não completou o perfil.</td></tr>
+  <tr><td>Banco</td><td>Supabase com regras por linha (RLS) em todas as tabelas; fotos em pasta privada por usuário.</td></tr>
+</table>
+<p>Pastas: <code>app/</code> (38 arquivos de telas e ações), <code>lib/</code> (regras puras e clientes do banco), <code>tests/</code> (11 arquivos), <code>supabase/migrations/</code> (2 migrações). Cada uma das 8 tarefas da Etapa 01 passou por uma revisão independente, e o projeto inteiro passou por uma revisão geral. A revisão geral achou um erro grave, já corrigido: o botão "Sair" não funcionava para quem estava com o perfil incompleto.</p>
+
+<h2>4. Arquivos criados e modificados nesta etapa</h2>
+<table>
+  <tr><th>Criados</th><th>Modificados</th></tr>
+  <tr><td><code>docs/ARCHITECTURE.md</code><br><code>docs/DATABASE.md</code><br><code>docs/CHANGELOG.md</code><br><code>docs/relatorios/etapa-00.html</code> e <code>.pdf</code><br><code>docs/relatorios/telas/*.png</code> (8)</td>
+      <td><code>docs/MINDMASTER.md</code><br><code>docs/ROADMAP.md</code><br><code>docs/STATUS.md</code><br><code>docs/DECISIONS.md</code><br><code>docs/TESTS.md</code></td></tr>
+</table>
+<p>Antes desta etapa, fechando a revisão da Etapa 01, um ajuste de uma linha foi feito em <code>supabase/migrations/0001_fase1.sql</code>: o nome vindo do Google é cortado em 120 caracteres, para que um nome muito longo não derrube o cadastro.</p>
+
+<h2>5. Testes realizados e resultados</h2>
+<table>
+  <tr><th>Teste</th><th>Resultado</th></tr>
+  <tr><td>Testes automáticos (<code>npx vitest run</code>)</td><td><b>74 passaram</b>, 6 pulados (teste de isolamento entre contas: precisa do Supabase)</td></tr>
+  <tr><td>Checagem de tipos (<code>npx tsc --noEmit</code>)</td><td>Sem erros</td></tr>
+  <tr><td>Build de produção (<code>npm run build</code>)</td><td>Ok</td></tr>
+  <tr><td>Telas públicas no servidor local, em tamanho de celular (390×844)</td><td>8 capturas ok, incluindo o modo escuro</td></tr>
+  <tr><td>/hoje sem login</td><td>Redireciona para /entrar (307), como esperado</td></tr>
+</table>
+
+<h2>6. Erros, pendências e limitações</h2>
+<div class="alerta">
+<ul>
+  <li><b>O teste de aceite da Etapa 01 ainda não rodou de verdade.</b> Ele prova que uma conta não lê os dados da outra, mas precisa do projeto Supabase, que ainda não foi criado.</li>
+  <li>Migrações escritas, mas <b>não aplicadas</b>.</li>
+  <li>Login com Google, envio de e-mail, foto e exclusão de conta só foram verificados por leitura de código e testes de regras. Faltam testes manuais com o banco real e no celular.</li>
+  <li><b>App não publicado</b> (Tarefa 9). Antes do primeiro deploy, é preciso conferir dois pontos atrás do proxy da Hostinger: o endereço usado nos redirecionamentos e o IP real usado no limite de tentativas.</li>
+  <li>Termos e Privacidade são textos provisórios, sem revisão jurídica e com o contato a definir.</li>
+  <li>Visual provisório: o verde-petróleo do PDF, sem identidade visual final. A tela Hoje ainda não tem conteúdo (fica para as Etapas 02 a 04).</li>
+  <li>O limite de tentativas fica na memória do servidor, o que só funciona com uma única instância.</li>
+  <li>A Etapa 01 foi construída antes das regras de etapa autorizada. Por isso ela precisa da sua aprovação agora.</li>
+</ul>
+</div>
+
+<h2>7. Link para testes</h2>
+<p>Ainda não há link público, porque o app não foi publicado. Ele roda localmente com <code>npm run dev</code>. O link será <b>https://levvaup.com.br</b> depois da publicação da Etapa 01.</p>
+
+<h2>8. Custos e dependências externas</h2>
+<table>
+  <tr><th>Serviço</th><th>Uso</th><th>Custo</th><th>Situação</th></tr>
+  <tr><td>Hostinger (Cloud Startup)</td><td>Hospedagem Node + domínio levvaup.com.br</td><td>Já pago</td><td>Falta criar o Web App</td></tr>
+  <tr><td>Supabase</td><td>Banco, login, fotos</td><td>US$ 0/mês, segundo a consulta de custo da sua conta*</td><td>Falta autorizar a criação do projeto</td></tr>
+  <tr><td>Google Cloud (OAuth)</td><td>Botão "Entrar com Google"</td><td>Grátis</td><td>Falta criar as credenciais</td></tr>
+  <tr><td>GitHub (privado)</td><td>Código e deploy automático</td><td>Grátis</td><td>Falta criar o repositório</td></tr>
+  <tr><td>SMTP (opcional)</td><td>E-mails de confirmação acima do limite do Supabase</td><td>Depende do provedor</td><td>Opcional no início</td></tr>
+</table>
+<p style="font-size:9pt">* O plano grátis do Supabase costuma permitir 2 projetos ativos, e a conta já tem 2 (Prancha OS e Radar de Eventos). Se a criação for recusada, você decide entre pausar um dos dois ou assinar o plano pago. <b>Nenhuma IA nem API paga é usada.</b> Dependências do código: Next.js 15, React 19, Supabase JS/SSR, server-only; para testes, Vitest.</p>
+
+<h2>9. Ponto de restauração</h2>
+<p>Repositório Git local em <code>Downloads/CLoude/levvaup</code>, branch <code>fase-1</code>, tag <b><code>etapa-00</code></b>. Para voltar a este ponto: <code>git checkout etapa-00</code>. O código ainda não foi enviado ao GitHub.</p>
+
+<h2>10. Sugestões de melhorias</h2>
+<ul>
+  <li><b>Próximo passo:</b> concluir a Etapa 01. Isso inclui criar o Supabase, rodar o teste de isolamento, configurar o Google, publicar em levvaup.com.br e testar no celular.</li>
+  <li>Definir a identidade visual (cores, fonte, logo) antes da Etapa 02, que é a etapa da biblioteca visual.</li>
+  <li>Revisão jurídica de Termos e Privacidade antes de abrir o app ao público.</li>
+  <li>Configurar SMTP próprio, com e-mail @levvaup.com.br, para os e-mails de confirmação não caírem no spam.</li>
+  <li>Planejar a revisão profissional (nutrição, educação física) do conteúdo da Etapa 02, como o PDF pede.</li>
+  <li>Mover o limite de tentativas para o banco se o app crescer para mais de um servidor.</li>
+  <li>Confirmar o nome final do app ("Vida em Família" ou "LevvaUp"), porque com contas individuais o nome "Família" faz menos sentido.</li>
+</ul>
+
+<h2 class="quebra">11. Capturas de tela (celular, 390×844)</h2>
+<p>Só as telas públicas, porque as telas logadas exigem o banco Supabase.</p>
+<div class="telas">
+  <figure><img src="telas/inicio.png" alt="Tela inicial"><figcaption>Início</figcaption></figure>
+  <figure><img src="telas/entrar.png" alt="Entrar"><figcaption>Entrar</figcaption></figure>
+  <figure><img src="telas/entrar-escuro.png" alt="Entrar no modo escuro"><figcaption>Entrar (modo escuro)</figcaption></figure>
+  <figure><img src="telas/criar-conta.png" alt="Criar conta"><figcaption>Criar conta</figcaption></figure>
+  <figure><img src="telas/recuperar-senha.png" alt="Recuperar senha"><figcaption>Recuperar senha</figcaption></figure>
+  <figure><img src="telas/termos.png" alt="Termos de uso"><figcaption>Termos</figcaption></figure>
+  <figure><img src="telas/privacidade.png" alt="Política de privacidade"><figcaption>Privacidade</figcaption></figure>
+  <figure><img src="telas/conta-excluida.png" alt="Aviso de conta excluída"><figcaption>Aviso "Conta excluída"</figcaption></figure>
+</div>
+
+<p style="margin-top:8mm"><b>Aguardando sua aprovação.</b> Nenhuma etapa seguinte foi iniciada.</p>
+</body>
+</html>

@@ -12,3 +12,6 @@ Evidências de aceite, por fase. Cada teste: data, o que foi verificado, resulta
 - 2026-11-25 Tarefa 8, grep `cpf` em app e lib: só ocorrências em validação (lib/cpf, lib/cadastro), hash e formulário de criar-conta, e no texto da Privacidade; nenhum `console.*` registra o CPF (o único `console.error` perto de código de CPF está em app/criar-conta/acoes.ts e registra id do usuário e mensagem na falha do deleteUser; o fluxo de exclusão não loga CPF).
 
 - 2026-11-25 Revisão final: `tests/rotas.test.ts` (16 casos de roteamento: /sair, /api/exportar e /completar-perfil com perfil incompleto, redirects) e caso de nome com 121 caracteres. Migração `0002_nome_limite.sql` ainda não aplicada (sem projeto Supabase). Testes manuais continuam pendentes: projeto Supabase; em /completar-perfil, conferir Excluir minha conta e Baixar meus dados.
+
+## Etapa 00
+- 2026-11-25: `npx vitest run` → 74 passed, 6 skipped (o arquivo `rls.test.ts` pula sem Supabase). `npx tsc --noEmit` sem erros. `npm run build` ok. Capturas das telas públicas em `docs/relatorios/telas/`. Nenhuma funcionalidade alterada nesta etapa.

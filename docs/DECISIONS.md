@@ -18,3 +18,10 @@ Decisões da fase 1 (spec `docs/superpowers/specs/2026-11-25-fase1-design.md`).
 - PWA com manifest e ícone provisório; offline e limpeza de cache ficam na fase 4.
 - Termos e Privacidade com texto inicial marcado para revisão jurídica.
 - O app é pessoal, não de uma das empresas: sem cartão no Início do OS.
+
+## 2026-11-25 — Regras permanentes (Etapa 00, vindas do planejamento no ChatGPT)
+- Desenvolvimento por etapas numeradas (00, 01, ...); só a etapa autorizada é executada; aguardar aprovação.
+- Cada etapa termina com relatório PDF em `docs/relatorios/etapa-NN.pdf`, Mindmaster atualizado e commit + tag `etapa-NN`.
+- Programação tradicional; nada depende de IA ou API paga.
+- A fase 1 do PDF passa a se chamar Etapa 01. Seu código foi feito antes destas regras e fica preservado, aguardando aprovação.
+- Nomes do trigger de perfil truncados em 120 caracteres para respeitar o limite do banco sem derrubar o cadastro pelo Google.
