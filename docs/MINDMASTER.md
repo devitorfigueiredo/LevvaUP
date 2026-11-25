@@ -1,45 +1,65 @@
-# MINDMASTER — Vida em Família
+# MINDMASTER — LevvaUp · Vida em Família
 
 ## Objetivo
-App de saúde e bem-estar (alimentação, movimento, sono, água, evolução) que funciona **sem IA**, com conteúdo no banco e personalização por regras. Mobile-first, em português, instalável (PWA). Sem anúncios, vendas ou rastreadores. Domínio: **levvaup.com.br**. Nome provisório.
+App de saúde e bem-estar **para uso familiar, sem finalidade comercial**: alimentação, movimento, sono, hidratação, compras e evolução. Funciona **sem IA**, com conteúdo no banco e personalização por regras. Mobile-first, em português, instalável (PWA), modo claro e escuro. Sem anúncios, vendas ou rastreadores.
 
-Base: `Projeto_App_Saude_Familiar.pdf` (especificação 1.0) + decisões em `DECISIONS.md`.
+- **Marca proposta:** LevvaUp. **Conceito:** Vida em Família. Domínio: levvaup.com.br.
+- **Base:** `Projeto_App_Saude_Familiar.pdf` (especificação 1.0) + auditorias das etapas (vindas do planejamento no ChatGPT) + `DECISIONS.md`.
 
-## Regras permanentes do projeto
-1. Documentação em `/docs`: MINDMASTER, ROADMAP, STATUS, ARCHITECTURE, DATABASE, DECISIONS, TESTS, CHANGELOG — atualizada a cada alteração.
-2. Desenvolvimento em etapas independentes; **executar só a etapa autorizada** e aguardar aprovação.
-3. Preservar tudo o que já foi aprovado.
-4. Programação tradicional; sem depender de IA ou API paga.
-5. Segurança e privacidade dos dados em primeiro lugar (LGPD; dados de saúde são sensíveis).
-6. Ao fim de cada etapa: relatório PDF em `docs/relatorios/`, Mindmaster atualizado, commit + tag Git (`etapa-NN`).
+## Regras permanentes
+1. Documentação em `/docs` atualizada a cada alteração (MINDMASTER, ROADMAP, STATUS, ARCHITECTURE, DATABASE, DECISIONS, TESTS, CHANGELOG, DESIGN_SYSTEM, CONTENT_POLICY, SECURITY).
+2. Executar **só a etapa autorizada**; ao concluir, aguardar aprovação.
+3. Preservar tudo o que já foi aprovado; nunca reconstruir do zero.
+4. Programação tradicional; nada depende de IA ou API paga.
+5. Segurança e privacidade desde o início (LGPD; saúde é dado sensível; menores com regras próprias).
+6. Fim de cada etapa: `docs/relatorios/etapa-NN.pdf`, Mindmaster atualizado, commit + tag `etapa-NN`.
 
-## Mapa dos módulos (PDF 02–12)
-| Módulo | Tema | Etapa |
+## Identificadores
+- **Macroetapas:** `E0` a `E5` (entregas aprovadas pelo Vitor; relatório `etapa-0N.pdf`).
+- **Módulos:** `M00` a `M25` (blocos independentes dentro das macroetapas).
+- Nunca reutilizar um identificador.
+
+## Estrutura de pessoas (desde E1)
+```
+Conta de acesso (login, 18+)  ──1:0..1──  Família (grupo)
+        │                                    │
+        └── Perfil individual (privado)      ├── Membros: admin familiar | adulto
+                                             ├── Convites (link único, 7 dias)
+                                             └── Dependentes (sem login) ── responsáveis
+```
+- Uma pessoa pode usar o app sozinha, sem família.
+- O administrador familiar **não** vê dados de saúde de outros adultos; só o que cada adulto compartilhar.
+- Dependentes (crianças e pessoas sem login) só são vistos pelos responsáveis. Sem metas de emagrecimento, calorias, jejum ou suplementos automáticos para menores.
+
+## Macroetapas e módulos
+| Macro | Módulos | Situação |
 |---|---|---|
-| 02 | Perfis e segurança clínica | 01 (perfil) · 03 (triagem, bloqueios) |
-| 03 | Navegação e visual | 01 |
-| 04 | Alimentação e receitas | 02 · 03 |
-| 05 | Exercícios e mobilidade | 02 · 03 |
-| 06 | Sono, hidratação e suplementos | 04 |
-| 07 | Acompanhamento e compras | 03 · 04 |
-| 08 | Biblioteca visual e editorial | 02 |
-| 09 | Motor de regras e IA opcional | 03 · 05 |
-| 10 | Arquitetura e privacidade | todas |
-| 11 | Administração e modelo de dados | 01 · 02 |
-| 12 | Mindmaster, implementação e testes | 00 e todas |
+| **E0** Documentação | M00 Documentação e Mindmaster | aprovada com ressalvas |
+| **E1** Fundação | M01 Arquitetura e infraestrutura · M02 Identidade visual (só estrutura nesta macro; definição completa em etapa própria) · M03 Perfis familiares | em conclusão |
+| **E2** Conteúdo e administração | M04 Painel administrativo · M06 Biblioteca de alimentos · M07 Biblioteca de receitas · M12 Biblioteca ilustrada de exercícios | não iniciada |
+| **E3** Planejamento, compras e treino | M05 Avaliação individual · M08 Planejamento alimentar · M09 Geladeira, freezer e despensa · M10 Lista inteligente de compras · M11 Supermercados, preços e orçamento · M13 Musculação · M14 Esportes · M15 Mobilidade e postura | não iniciada |
+| **E4** Bem-estar e acompanhamento | M16 Sono e recuperação · M17 Suplementos · M18 Hidratação e hábitos · M19 Histórico de saúde · M20 Calendário e lembretes · M21 Evolução e gráficos · M22 Relatórios em PDF | não iniciada |
+| **E5** IA, segurança e lançamento | M23 IA opcional · M24 Segurança e backups · M25 Testes finais e publicação | não iniciada |
 
-## Dependências
-- 10 e 11 (arquitetura, dados) sustentam todos.
-- 02 (perfil) antes de 04, 05, 06 e 07.
-- 08 (biblioteca) alimenta 04 e 05 com conteúdo revisado.
-- 04, 05, 06 → motor de regras (09) → 07.
-- IA opcional (09) por último, desligável.
+Segurança e privacidade (M24) são aplicadas em todos os módulos desde a E1; o M24 consolida backups e auditoria.
+
+## Módulo principal: Compras (M09 + M10 + M11)
+Previsto na arquitetura, **não implementado**. Ligado à família (ou à conta, para quem usa sozinho). Escopo futuro:
+compras compartilhadas · lista automática pelo cardápio · estoque doméstico · controle de validade · comparação de preços · histórico de compras · orçamento semanal e mensal · custo por refeição · substituições alimentares · higiene e limpeza · leitura de código de barras · leitura de notas fiscais · exportação para WhatsApp.
+
+## Dependências entre módulos
+- M01 (arquitetura) e M03 (perfis/família) sustentam tudo.
+- M02 (identidade visual) antes do conteúdo visual de M06, M07 e M12.
+- M04 (painel) antes de publicar conteúdo de M06, M07 e M12.
+- M06 → M07 → M08 → M10 → M11; M09 alimenta M10.
+- M05 (avaliação) antes de M08, M13, M14 e M15.
+- M16 a M21 dependem de M03 e alimentam M22.
+- M23 (IA) por último e desligável.
 
 ## Onde estamos
-| Etapa | Situação |
+| Macro | Situação |
 |---|---|
-| 00 — Mindmaster e documentação | concluída, aguardando aprovação |
-| 01 — Login, perfil, permissões, navegação | código pronto e revisado; falta Supabase, Google, publicação e testes manuais |
-| 02 a 05 | não iniciadas |
+| E0 | aprovada com ressalvas (auditoria 2026-11-25) |
+| E1 | em conclusão: cadastro sem CPF, família, convites, dependentes; falta Supabase de teste (conta nova grátis), testes reais, GitHub e publicação de teste |
 
-Detalhes: `STATUS.md`. Próxima decisão do Vitor: aprovar a Etapa 00 e autorizar a conclusão da Etapa 01 (publicação).
+Detalhes: `STATUS.md`. Próxima decisão do Vitor: aprovar a E1 depois dos testes de segurança.
