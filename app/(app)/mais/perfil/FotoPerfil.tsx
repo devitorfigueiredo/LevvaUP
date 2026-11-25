@@ -17,15 +17,28 @@ export function FotoPerfil({ uid, nome, urlInicial }: { uid: string; nome: strin
     if (msg) return setErro(msg);
     setErro("");
     setEnviando(true);
+    let blob: Blob;
     try {
-      const blob = await reduzirFoto(arq);
+      blob = await reduzirFoto(arq);
+    } catch {
+      setErro("Não foi possível processar esta imagem. Tente outra foto em JPG ou PNG.");
+      setEnviando(false);
+      return;
+    }
+    try {
       const supabase = clienteNavegador();
       const caminho = `${uid}/avatar.webp`;
       const { error } = await supabase.storage.from("avatars").upload(caminho, blob, { upsert: true, contentType: "image/webp" });
-      if (error) throw error;
-      if (!(await registrarFoto())) throw new Error("registro");
+      if (error) {
+        setErro("Não foi possível enviar a foto. A foto anterior foi mantida.");
+        return;
+      }
+      if (!(await registrarFoto())) {
+        setErro("A foto foi enviada, mas não conseguimos salvar no perfil. Tente de novo.");
+        return;
+      }
       const { data } = await supabase.storage.from("avatars").createSignedUrl(caminho, 3600);
-      if (data) setUrl(`${data.signedUrl}&v=${Date.now()}`);
+      if (data) setUrl(`${data.signedUrl}${data.signedUrl.includes("?") ? "&" : "?"}v=${Date.now()}`);
     } catch {
       setErro("Não foi possível enviar a foto. A foto anterior foi mantida.");
     } finally {
