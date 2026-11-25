@@ -81,3 +81,18 @@ export function validarPerfil(f: Record<CampoPerfil, string>): {
   if (!objetivo) erros.objetivo = "Escolha um objetivo";
   return { erros, valores: { nome, altura_cm, peso_kg, objetivo } };
 }
+
+export type Familia = { id: string; nome: string; criado_por: string | null; criado_em: string };
+
+// Linha de membros_da_familia(): só nome e papel; o perfil completo depende de compartilha_perfil.
+export type Membro = { user_id: string; nome: string; papel: "admin" | "adulto"; compartilha_perfil: boolean };
+
+export type Dependente = {
+  id: string;
+  familia_id: string;
+  nome: string;
+  nascimento: string; // AAAA-MM-DD
+  criado_por: string | null;
+  criado_em: string;
+  atualizado_em: string;
+};

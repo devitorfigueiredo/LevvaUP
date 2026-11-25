@@ -6,6 +6,7 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`, **ainda não apli
 |---|---|
 | `0001_fase1.sql` | Tabelas, RLS, gatilhos, bucket `avatars` |
 | `0002_nome_limite.sql` | `check (char_length(nome) <= 120)` em `profiles` |
+| `0003_familia.sql` | Família, membros, convites, dependentes, RPCs e RLS |
 
 ## Tabelas
 ### profiles — uma linha por conta (criada por gatilho no cadastro)
@@ -22,13 +23,42 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`, **ainda não apli
 | aceite_termos_em | timestamptz | |
 | criado_em / atualizado_em | timestamptz | `atualizado_em` por gatilho |
 
-RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário.
+RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário. Membro da mesma família lê a linha **só** se o dono ligou `membros.compartilha_perfil` (policy "família lê perfil compartilhado"); ser admin da família não dá acesso.
 
 ### user_roles
 `user_id`, `papel` ('admin'). RLS: usuário só vê o próprio papel; ninguém grava pelo app. Ser admin não dá acesso a `profiles`.
 
 ### audit_events
 `id`, `user_id` (sem FK, sobrevive à exclusão), `tipo` ('cadastro', 'exportacao', 'exclusao'), `criado_em`. Só servidor. Sem dados clínicos.
+
+### familias
+`id`, `nome` (1–80), `criado_por`, `criado_em`. RLS: membro lê; admin altera só `nome`. Criação só por `criar_familia`.
+
+### membros
+`familia_id`, `user_id` (**unique**: uma família por conta), `papel` ('admin' | 'adulto'), `compartilha_perfil` (padrão false), `entrou_em`. RLS: lê quem é da mesma família. Escrita só por RPC.
+
+### convites
+`id`, `familia_id`, `email` (minúsculo, sem espaços), `papel`, `token_hash` (SHA-256 hex, unique; o token só existe no link), `criado_por`, `criado_em`, `expira_em` (padrão +7 dias), `aceito_em`, `aceito_por`. RLS: admin da família lê e apaga (cancela). Criação/aceite só por RPC.
+
+### dependentes
+`id`, `familia_id`, `nome` (1–120), `nascimento`, `criado_por`, `criado_em`, `atualizado_em` (gatilho). Sem login. RLS: só responsáveis (ainda membros da família) leem, alteram `nome`/`nascimento` e apagam. Criação só por `criar_dependente`.
+
+### dependente_responsaveis
+`dependente_id`, `user_id` (PK composta). RLS: responsável do dependente lê. Escrita só por RPC.
+
+## Funções da família (security definer, `search_path=''`, execute só para `authenticated`)
+- Auxiliares das policies: `minha_familia()`, `sou_admin_da(f)`, `sou_responsavel(d)` (responsável **e** membro da família do dependente). Leem `membros` sem RLS, o que evita recursão.
+- `criar_familia(p_nome)`: nome 1–80; falha se já estiver em família; quem cria vira admin.
+- `membros_da_familia()`: `user_id, nome, papel, compartilha_perfil` da própria família.
+- `criar_convite(p_email, p_papel, p_token_hash)`: só admin; e-mail normalizado; papel admin|adulto; vale 7 dias.
+- `aceitar_convite(p_token_hash)`: e-mail do JWT igual ao do convite, não usado, não expirado, conta sem família; trava a linha (aceite único).
+- `remover_membro(p_user)`: só admin, não a si; tira também as responsabilidades por dependentes.
+- `sair_da_familia()`: tira as responsabilidades; se não sobra admin, o membro mais antigo vira admin; família vazia é apagada (dependentes e convites juntos).
+- `definir_compartilhamento(p_compartilha)`: liga/desliga o compartilhamento do próprio perfil.
+- `criar_dependente(p_nome, p_nascimento)`: nome 1–120, nascimento não futuro; quem cria vira responsável.
+- `adicionar_responsavel(p_dependente, p_user)`: chamador responsável; alvo da mesma família.
+
+Excluir conta: o app chama `sair_da_familia()` antes (o cascade sozinho não promove admin nem apaga família vazia).
 
 ## Gatilhos
 - `handle_new_user` (após insert em auth.users, security definer, `search_path=''`): cria `profiles` a partir dos metadados (nome ≤120, nascimento só se data válida, aceite só se vier versão dos termos). Nunca derruba o cadastro.
@@ -38,4 +68,4 @@ RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário.
 Bucket `avatars` privado, 2 MB, só `image/webp`. Policy: cada conta lê/grava só a pasta `{auth.uid()}/`. Exibição por link assinado (1 h).
 
 ## Prova de isolamento
-`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Roda sozinho quando houver chaves no `.env.local`.
+`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família) e a promoção de admin ao sair. Roda sozinho quando houver chaves no `.env.local`.

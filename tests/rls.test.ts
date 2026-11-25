@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gerarToken, hashToken } from "@/lib/convite";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -91,5 +92,145 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os d
     arquivos.push(`${idA}/avatar.webp`);
     const naA = await a.storage.from("avatars").upload(`${idA}/avatar.webp`, webp(), { contentType: "image/webp" });
     expect(naA.error).toBeNull();
+  });
+});
+
+describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: famílias, compartilhamento, dependentes e convites", () => {
+  let admin: SupabaseClient;
+  const run = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const senha = `Tmp-${run}-Aa1!`;
+  const email = (x: string) => `fam-${x}-${run}@example.com`;
+  const ids: Record<string, string> = {};
+  const familias: string[] = [];
+  const s: Record<string, SupabaseClient> = {};
+  let f1 = "", f2 = "", dep = "";
+
+  async function entrar(e: string) {
+    const c = createClient(URL_, ANON, { auth: { persistSession: false } });
+    const { error } = await c.auth.signInWithPassword({ email: e, password: senha });
+    if (error) throw error;
+    return c;
+  }
+
+  // Cria convite como `quem` e devolve o token (só o hash vai ao banco).
+  async function convidar(quem: SupabaseClient, para: string, papel = "adulto") {
+    const token = gerarToken();
+    const { error } = await quem.rpc("criar_convite", { p_email: para, p_papel: papel, p_token_hash: await hashToken(token) });
+    if (error) throw error;
+    return token;
+  }
+  const aceitar = async (quem: SupabaseClient, token: string) =>
+    quem.rpc("aceitar_convite", { p_token_hash: await hashToken(token) });
+
+  beforeAll(async () => {
+    admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
+    for (const x of ["a", "b", "c", "d"]) {
+      const r = await admin.auth.admin.createUser({
+        email: email(x), password: senha, email_confirm: true,
+        user_metadata: { nome: x.toUpperCase(), nascimento: "1990-01-01", termos_versao: "2026-11-25" },
+      });
+      if (r.data.user) ids[x] = r.data.user.id;
+      if (r.error) throw r.error;
+    }
+    for (const x of ["a", "b", "c", "d"]) s[x] = await entrar(email(x));
+
+    const r1 = await s.a.rpc("criar_familia", { p_nome: "F1" });
+    if (r1.data) familias.push((f1 = r1.data));
+    if (r1.error) throw r1.error;
+    const ok = await aceitar(s.b, await convidar(s.a, email("b")));
+    if (ok.error) throw ok.error;
+    const r2 = await s.c.rpc("criar_familia", { p_nome: "F2" });
+    if (r2.data) familias.push((f2 = r2.data));
+    if (r2.error) throw r2.error;
+    const rd = await s.a.rpc("criar_dependente", { p_nome: "Filho", p_nascimento: "2018-05-01" });
+    if (rd.error) throw rd.error;
+    dep = rd.data;
+  });
+
+  afterAll(async () => {
+    if (familias.length) await admin.from("familias").delete().in("id", familias);
+    for (const id of Object.values(ids)) await admin.auth.admin.deleteUser(id);
+  });
+
+  it("C (F2) não vê família, membros, convites nem dependentes de F1; A vê (controle)", async () => {
+    for (const [tabela, coluna] of [["familias", "id"], ["membros", "familia_id"], ["convites", "familia_id"], ["dependentes", "familia_id"]]) {
+      const deC = await s.c.from(tabela).select("*").eq(coluna, f1);
+      expect(deC.error).toBeNull();
+      expect(deC.data, tabela).toHaveLength(0);
+      const deA = await s.a.from(tabela).select("*").eq(coluna, f1);
+      expect(deA.data?.length, tabela).toBeGreaterThan(0);
+    }
+    const resp = await s.c.from("dependente_responsaveis").select("*").eq("dependente_id", dep);
+    expect(resp.data).toHaveLength(0);
+    const m = await s.c.rpc("membros_da_familia");
+    expect(m.data?.map((x: { user_id: string }) => x.user_id)).toEqual([ids.c]);
+    const ins = await s.c.from("membros").insert({ familia_id: f1, user_id: ids.c, papel: "adulto" });
+    expect(ins.error).not.toBeNull();
+  });
+
+  it("admin A só lê o perfil de B depois que B liga o compartilhamento", async () => {
+    const membros = await s.a.rpc("membros_da_familia");
+    expect(membros.data).toContainEqual({ user_id: ids.b, nome: "B", papel: "adulto", compartilha_perfil: false });
+    const antes = await s.a.from("profiles").select("id").eq("id", ids.b);
+    expect(antes.error).toBeNull();
+    expect(antes.data).toHaveLength(0);
+    const liga = await s.b.rpc("definir_compartilhamento", { p_compartilha: true });
+    expect(liga.error).toBeNull();
+    const depois = await s.a.from("profiles").select("id").eq("id", ids.b);
+    expect(depois.data).toHaveLength(1);
+    const deC = await s.c.from("profiles").select("id").eq("id", ids.b);
+    expect(deC.data).toHaveLength(0);
+  });
+
+  it("dependente: B só vê depois de virar responsável; C de outra família não pode", async () => {
+    expect((await s.b.from("dependentes").select("id").eq("id", dep)).data).toHaveLength(0);
+    expect((await s.b.from("dependentes").update({ nome: "x" }).eq("id", dep).select()).data).toHaveLength(0);
+    expect((await s.a.rpc("adicionar_responsavel", { p_dependente: dep, p_user: ids.c })).error).not.toBeNull();
+    expect((await s.b.rpc("adicionar_responsavel", { p_dependente: dep, p_user: ids.b })).error).not.toBeNull();
+    const add = await s.a.rpc("adicionar_responsavel", { p_dependente: dep, p_user: ids.b });
+    expect(add.error).toBeNull();
+    expect((await s.b.from("dependentes").select("id").eq("id", dep)).data).toHaveLength(1);
+    expect((await s.c.from("dependentes").select("id").eq("id", dep)).data).toHaveLength(0);
+  });
+
+  it("convite para outro e-mail é recusado", async () => {
+    const t = await convidar(s.a, `outro-${run}@example.com`);
+    expect((await aceitar(s.d, t)).error).not.toBeNull();
+  });
+
+  it("convite expirado é recusado", async () => {
+    const t = await convidar(s.a, email("d"));
+    const exp = await admin.from("convites").update({ expira_em: new Date(Date.now() - 60_000).toISOString() })
+      .eq("token_hash", await hashToken(t));
+    expect(exp.error).toBeNull();
+    expect((await aceitar(s.d, t)).error).not.toBeNull();
+  });
+
+  it("reuso do link é recusado mesmo depois de sair da família", async () => {
+    const t = await convidar(s.a, email("d"));
+    const ok = await aceitar(s.d, t);
+    expect(ok.error).toBeNull();
+    expect(ok.data).toBe(f1);
+    expect((await s.d.rpc("sair_da_familia")).error).toBeNull();
+    expect((await aceitar(s.d, t)).error).not.toBeNull();
+    const m = await admin.from("membros").select("*").eq("user_id", ids.d);
+    expect(m.data).toHaveLength(0);
+  });
+
+  it("quem já está em família não aceita convite de outra", async () => {
+    const t = await convidar(s.c, email("b"));
+    expect((await aceitar(s.b, t)).error).not.toBeNull();
+    const m = await admin.from("membros").select("familia_id").eq("user_id", ids.b).single();
+    expect(m.data?.familia_id).toBe(f1);
+  });
+
+  it("admin único sai com B na família: B vira admin; último a sair apaga a família", async () => {
+    expect((await s.b.rpc("remover_membro", { p_user: ids.a })).error).not.toBeNull();
+    expect((await s.a.rpc("sair_da_familia")).error).toBeNull();
+    const m = await admin.from("membros").select("user_id, papel").eq("familia_id", f1);
+    expect(m.data).toEqual([{ user_id: ids.b, papel: "admin" }]);
+    expect((await s.b.rpc("sair_da_familia")).error).toBeNull();
+    expect((await admin.from("familias").select("id").eq("id", f1)).data).toHaveLength(0);
+    expect((await admin.from("dependentes").select("id").eq("id", dep)).data).toHaveLength(0);
   });
 });
