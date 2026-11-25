@@ -5,7 +5,7 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const SERVICE = process.env.SUPABASE_SERVICE_KEY!;
 
-describe.skipIf(!SERVICE || !URL_)("RLS: duas contas não enxergam os dados uma da outra", () => {
+describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os dados uma da outra", () => {
   let admin: SupabaseClient; // criado no beforeAll: o corpo do describe roda mesmo quando pulado
   const run = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const senha = `Tmp-${run}-Aa1!`;
@@ -27,20 +27,24 @@ describe.skipIf(!SERVICE || !URL_)("RLS: duas contas não enxergam os dados uma 
     admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
     const ca = await admin.auth.admin.createUser({ email: emailA, password: senha, email_confirm: true, user_metadata: { nome: "A" } });
     const cb = await admin.auth.admin.createUser({ email: emailB, password: senha, email_confirm: true, user_metadata: { nome: "B" } });
+    idA = ca.data.user?.id ?? "";
+    idB = cb.data.user?.id ?? "";
     if (ca.error || cb.error) throw ca.error ?? cb.error;
-    idA = ca.data.user.id;
-    idB = cb.data.user.id;
-    await admin.from("identities_private").insert([
+    idA = ca.data.user?.id ?? "";
+    idB = cb.data.user?.id ?? "";
+    const idn = await admin.from("identities_private").insert([
       { id: idA, cpf_hash: `h-a-${run}` },
       { id: idB, cpf_hash: `h-b-${run}` },
     ]);
-    await admin.from("user_roles").insert({ user_id: idB, papel: "admin" });
+    if (idn.error) throw idn.error;
+    const rol = await admin.from("user_roles").insert({ user_id: idB, papel: "admin" });
+    if (rol.error) throw rol.error;
     a = await entrar(emailA);
     b = await entrar(emailB);
-    // B envia a própria foto.
+    // B envia a própria foto (caminho entra na limpeza antes de qualquer asserção).
+    arquivos.push(`${idB}/avatar.webp`);
     const up = await b.storage.from("avatars").upload(`${idB}/avatar.webp`, webp(), { contentType: "image/webp" });
     expect(up.error).toBeNull();
-    arquivos.push(`${idB}/avatar.webp`);
   });
 
   afterAll(async () => {
@@ -50,34 +54,44 @@ describe.skipIf(!SERVICE || !URL_)("RLS: duas contas não enxergam os dados uma 
   });
 
   it("o trigger cria o perfil de A", async () => {
-    const { data } = await a.from("profiles").select("*").eq("id", idA);
+    const { data, error } = await a.from("profiles").select("*").eq("id", idA);
+    expect(error).toBeNull();
     expect(data).toHaveLength(1);
   });
 
   it("A não lê nem altera o perfil de B", async () => {
     const lido = await a.from("profiles").select("*").eq("id", idB);
+    expect(lido.error).toBeNull();
     expect(lido.data).toHaveLength(0);
     const alt = await a.from("profiles").update({ nome: "hackeado" }).eq("id", idB).select();
-    expect(alt.data ?? []).toHaveLength(0);
-    const { data } = await admin.from("profiles").select("nome").eq("id", idB).single();
+    expect(alt.error).toBeNull();
+    expect(alt.data).toHaveLength(0);
+    const { data, error } = await admin.from("profiles").select("nome").eq("id", idB).single();
+    expect(error).toBeNull();
     expect(data?.nome).toBe("B");
   });
 
   it("A não lê identities_private, nem a própria", async () => {
-    const { data } = await a.from("identities_private").select("*");
-    expect(data ?? []).toHaveLength(0);
+    const { data, error } = await a.from("identities_private").select("*");
+    expect(error).toBeNull();
+    expect(data).toHaveLength(0);
   });
 
-  it("A não vê user_roles de B e não insere papel", async () => {
+  it("user_roles: B lê o próprio papel (controle); A não vê o de B nem insere", async () => {
+    const proprio = await b.from("user_roles").select("*").eq("user_id", idB);
+    expect(proprio.error).toBeNull();
+    expect(proprio.data).toHaveLength(1);
     const lido = await a.from("user_roles").select("*").eq("user_id", idB);
-    expect(lido.data ?? []).toHaveLength(0);
+    expect(lido.error).toBeNull();
+    expect(lido.data).toHaveLength(0);
     const ins = await a.from("user_roles").insert({ user_id: idA, papel: "admin" });
     expect(ins.error).not.toBeNull();
   });
 
   it("A não lê audit_events", async () => {
-    const { data } = await a.from("audit_events").select("*");
-    expect(data ?? []).toHaveLength(0);
+    const { data, error } = await a.from("audit_events").select("*");
+    expect(error).toBeNull();
+    expect(data).toHaveLength(0);
   });
 
   it("fotos: A não escreve nem lê na pasta de B, mas escreve na própria", async () => {
@@ -85,8 +99,8 @@ describe.skipIf(!SERVICE || !URL_)("RLS: duas contas não enxergam os dados uma 
     expect(naB.error).not.toBeNull();
     const baixa = await a.storage.from("avatars").download(`${idB}/avatar.webp`);
     expect(baixa.error).not.toBeNull();
+    arquivos.push(`${idA}/avatar.webp`);
     const naA = await a.storage.from("avatars").upload(`${idA}/avatar.webp`, webp(), { contentType: "image/webp" });
     expect(naA.error).toBeNull();
-    arquivos.push(`${idA}/avatar.webp`);
   });
 });

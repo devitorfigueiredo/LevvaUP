@@ -1,5 +1,7 @@
 import { maiorDeIdade } from "@/lib/idade";
 
+export const TERMOS_VERSAO = "2026-11-25";
+
 export type Objetivo =
   | "manutencao" | "condicionamento" | "forca" | "mobilidade" | "habitos" | "sono" | "perda_peso_moderada";
 
@@ -17,11 +19,12 @@ export type Perfil = {
   atualizado_em: string;
 };
 
-// Gate: nome, maioridade e aceite dos termos. `hoje` deve ser o dia em America/Sao_Paulo.
+// Gate: nome, maioridade e aceite da versão atual dos termos. `hoje` deve ser o dia em America/Sao_Paulo.
 export function perfilCompleto(
-  p: Pick<Perfil, "nome" | "nascimento" | "aceite_termos_em"> | null,
+  p: Pick<Perfil, "nome" | "nascimento" | "aceite_termos_em" | "termos_versao"> | null,
   hoje?: Date,
 ): boolean {
   if (!p || !p.nome.trim() || !p.nascimento || !p.aceite_termos_em) return false;
+  if (p.termos_versao !== TERMOS_VERSAO) return false;
   return maiorDeIdade(p.nascimento, hoje);
 }

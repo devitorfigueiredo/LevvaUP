@@ -38,6 +38,9 @@ create policy "dono lê" on public.profiles for select using (auth.uid() = id);
 create policy "dono altera" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 -- Sem policy de insert/delete: só o trigger insere; a exclusão vem do cascade.
 
+grant select, update on public.profiles to authenticated;
+grant select on public.user_roles to authenticated;
+
 alter table public.identities_private enable row level security;  -- sem policies: só service role
 alter table public.user_roles enable row level security;
 create policy "vê o próprio papel" on public.user_roles for select using (auth.uid() = user_id);
@@ -69,6 +72,8 @@ begin
   );
   return new;
 end $$;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
