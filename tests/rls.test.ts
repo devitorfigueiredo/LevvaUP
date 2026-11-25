@@ -32,11 +32,6 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os d
     if (ca.error || cb.error) throw ca.error ?? cb.error;
     idA = ca.data.user?.id ?? "";
     idB = cb.data.user?.id ?? "";
-    const idn = await admin.from("identities_private").insert([
-      { id: idA, cpf_hash: `h-a-${run}` },
-      { id: idB, cpf_hash: `h-b-${run}` },
-    ]);
-    if (idn.error) throw idn.error;
     const rol = await admin.from("user_roles").insert({ user_id: idB, papel: "admin" });
     if (rol.error) throw rol.error;
     a = await entrar(emailA);
@@ -69,12 +64,6 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os d
     const { data, error } = await admin.from("profiles").select("nome").eq("id", idB).single();
     expect(error).toBeNull();
     expect(data?.nome).toBe("B");
-  });
-
-  it("A não lê identities_private, nem a própria", async () => {
-    const { data, error } = await a.from("identities_private").select("*");
-    expect(error).toBeNull();
-    expect(data).toHaveLength(0);
   });
 
   it("user_roles: B lê o próprio papel (controle); A não vê o de B nem insere", async () => {

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hojeEmSaoPaulo } from "@/lib/idade";
 import { perfilCompleto } from "@/lib/perfil";
 import { destino, precisaPerfil } from "@/lib/rotas";
+import { baseDoSite } from "@/lib/url";
 
 
 export async function middleware(req: NextRequest) {
@@ -32,7 +33,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const ir = (alvo: string) => {
-    const r = NextResponse.redirect(new URL(alvo, req.url));
+    const r = NextResponse.redirect(new URL(alvo, baseDoSite(req.url)));
     res.cookies.getAll().forEach((c) => r.cookies.set(c));
     for (const h of ["Cache-Control", "Expires", "Pragma"]) {
       const v = res.headers.get(h);

@@ -24,14 +24,11 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`, **ainda não apli
 
 RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário.
 
-### identities_private
-`id` uuid PK → auth.users (apaga junto), `cpf_hash` text unique. RLS ligada **sem** policies: só o servidor (chave service) acessa.
-
 ### user_roles
 `user_id`, `papel` ('admin'). RLS: usuário só vê o próprio papel; ninguém grava pelo app. Ser admin não dá acesso a `profiles`.
 
 ### audit_events
-`id`, `user_id` (sem FK, sobrevive à exclusão), `tipo` ('cadastro', 'exportacao', 'exclusao'), `criado_em`. Só servidor. Sem dados clínicos nem CPF.
+`id`, `user_id` (sem FK, sobrevive à exclusão), `tipo` ('cadastro', 'exportacao', 'exclusao'), `criado_em`. Só servidor. Sem dados clínicos.
 
 ## Gatilhos
 - `handle_new_user` (após insert em auth.users, security definer, `search_path=''`): cria `profiles` a partir dos metadados (nome ≤120, nascimento só se data válida, aceite só se vier versão dos termos). Nunca derruba o cadastro.

@@ -14,11 +14,6 @@ create table public.profiles (
   atualizado_em timestamptz not null default now()
 );
 
-create table public.identities_private (
-  id uuid primary key references auth.users (id) on delete cascade,
-  cpf_hash text unique not null
-);
-
 create table public.user_roles (
   user_id uuid not null references auth.users (id) on delete cascade,
   papel text not null check (papel in ('admin')),
@@ -41,7 +36,6 @@ create policy "dono altera" on public.profiles for update using (auth.uid() = id
 grant select, update on public.profiles to authenticated;
 grant select on public.user_roles to authenticated;
 
-alter table public.identities_private enable row level security;  -- sem policies: só service role
 alter table public.user_roles enable row level security;
 create policy "vê o próprio papel" on public.user_roles for select using (auth.uid() = user_id);
 alter table public.audit_events enable row level security;        -- sem policies

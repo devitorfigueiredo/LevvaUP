@@ -11,7 +11,7 @@ export default function Page() {
       <h1>Privacidade</h1>
       <p>Versão {TERMOS_VERSAO}</p>
       <h2>Quais dados guardamos</h2>
-      <p>Nome, e-mail, data de nascimento, altura, peso, objetivo e foto. O CPF é guardado apenas como um código irreversível, usado só para impedir cadastro duplicado.</p>
+      <p>Nome, e-mail, data de nascimento, altura, peso, objetivo e foto. Não pedimos documentos de identidade; a identificação das contas é interna.</p>
       <h2>Para que usamos</h2>
       <p>Para criar sua conta, personalizar o app e mostrar a sua evolução. Não usamos seus dados para outra finalidade.</p>
       <h2>Quem guarda</h2>

@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { baseDoSite } from "@/lib/url";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
 export async function GET(req: NextRequest) {
-  const { searchParams, origin } = req.nextUrl;
+  const { searchParams } = req.nextUrl;
+  const origin = baseDoSite(req.url);
   const code = searchParams.get("code");
   // anti open redirect: resolve como o navegador faria e exige a mesma origem
   const u = new URL(searchParams.get("proximo") || "/hoje", origin);
