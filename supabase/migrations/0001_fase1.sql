@@ -65,7 +65,8 @@ begin
   insert into public.profiles (id, nome, nascimento, termos_versao, aceite_termos_em)
   values (
     new.id,
-    coalesce(nullif(meta ->> 'nome', ''), nullif(meta ->> 'full_name', ''), split_part(coalesce(new.email, ''), '@', 1)),
+    -- left(...,120): respeita o check nome_tamanho (0002) sem derrubar o signup com nome longo do Google
+    left(coalesce(nullif(meta ->> 'nome', ''), nullif(meta ->> 'full_name', ''), split_part(coalesce(new.email, ''), '@', 1)), 120),
     v_nasc,
     v_termos,
     case when v_termos is not null then now() end
