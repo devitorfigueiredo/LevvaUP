@@ -7,7 +7,3 @@ export async function POST(req: NextRequest) {
   } catch {}
   return NextResponse.redirect(new URL("/", req.url), 303);
 }
-
-export function GET(req: NextRequest) {
-  return NextResponse.redirect(new URL("/", req.url), 303);
-}

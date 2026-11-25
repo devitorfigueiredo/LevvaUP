@@ -4,13 +4,13 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = req.nextUrl;
   const code = searchParams.get("code");
-  const p = searchParams.get("proximo") ?? "";
-  // anti open redirect: só caminho interno, nunca "//host" nem "/\host"
-  const proximo = p.startsWith("/") && !p.startsWith("//") && !p.startsWith("/\\") ? p : "/hoje";
+  // anti open redirect: resolve como o navegador faria e exige a mesma origem
+  const u = new URL(searchParams.get("proximo") || "/hoje", origin);
+  const destino = u.origin === origin ? u : new URL("/hoje", origin);
   if (code) {
     try {
       const { error } = await (await clienteServidor()).auth.exchangeCodeForSession(code);
-      if (!error) return NextResponse.redirect(new URL(proximo, origin));
+      if (!error) return NextResponse.redirect(destino);
     } catch {}
   }
   return NextResponse.redirect(new URL("/entrar", origin));

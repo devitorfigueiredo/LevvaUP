@@ -5,7 +5,7 @@ import { errosSenha } from "@/lib/senha";
 export { TERMOS_VERSAO } from "@/lib/perfil";
 
 export type DadosCadastro = { nome: string; email: string; cpf: string; nascimento: string; senha: string; aceite: boolean };
-export type Estado = { erros?: Record<string, string>; ok?: boolean };
+export type Estado = { erros?: Record<string, string>; ok?: boolean; valores?: Record<string, string> };
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

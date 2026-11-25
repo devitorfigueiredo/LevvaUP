@@ -10,7 +10,10 @@ export async function entrar(_: Estado, form: FormData): Promise<Estado> {
     return { erros: { geral: "Entrada indisponível no momento." } };
   try {
     const { error } = await (await clienteServidor()).auth.signInWithPassword({ email, password });
-    if (error) return { erros: { geral: "E-mail ou senha incorretos" } };
+    if (error) {
+      const naoConfirmado = error.code === "email_not_confirmed" || /email not confirmed/i.test(error.message);
+      return { erros: { geral: naoConfirmado ? "Confirme seu e-mail antes de entrar." : "E-mail ou senha incorretos" } };
+    }
   } catch {
     return { erros: { geral: "Entrada indisponível no momento." } };
   }

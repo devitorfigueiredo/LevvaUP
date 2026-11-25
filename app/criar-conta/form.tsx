@@ -20,10 +20,11 @@ export function FormCadastro() {
   if (estado.ok)
     return <p role="status" className="cartao">Confira seu e-mail: enviamos um link para confirmar a conta.</p>;
 
+  const v = estado.valores ?? {};
   const campo = (id: string, rotulo: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <p>
       <label htmlFor={id}>{rotulo}</label>
-      <input id={id} name={id} className="campo" required aria-invalid={!!e[id]}
+      <input id={id} name={id} className="campo" required defaultValue={v[id]} aria-invalid={!!e[id]}
         aria-describedby={e[id] ? `${id}-erro` : undefined} {...props} />
       {e[id] && <span id={`${id}-erro`} className="erro" role="alert">{e[id]}</span>}
     </p>
