@@ -5,8 +5,8 @@
 ## Tarefas da fase 1
 | # | Tarefa | Situação |
 |---|---|---|
-| 1 | Esqueleto, visual base e documentação | em andamento |
-| 2 | Regras puras: senha, CPF, idade | a fazer |
+| 1 | Esqueleto, visual base e documentação | concluído |
+| 2 | Regras puras: senha, CPF, idade | concluído |
 | 3 | Banco, RLS, bucket e gate | a fazer |
 | 4 | Clientes Supabase e middleware | a fazer |
 | 5 | Cadastro por e-mail, login e recuperação | a fazer |
