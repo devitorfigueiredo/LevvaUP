@@ -46,7 +46,7 @@ export async function middleware(req: NextRequest) {
     const { data: perfil } = await supabase!
       .from("profiles").select("nome, nascimento, aceite_termos_em, termos_versao").eq("id", user.id).maybeSingle();
     completo = perfilCompleto(perfil, hojeEmSaoPaulo());
-  } catch {}
+  } catch {} // falha fechada: completo continua false
 
   if (publica) return completo ? ir("/hoje") : res; // /entrar e /criar-conta
   if (!completo && pathname !== "/completar-perfil") return ir("/completar-perfil");
@@ -54,5 +54,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icone-.*\\.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static/|_next/image|favicon\\.ico$|manifest\\.webmanifest$|icone-[^/]*\\.png$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
