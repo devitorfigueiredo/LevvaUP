@@ -4,7 +4,7 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
-  const origin = baseDoSite(req.url);
+  const origin = new URL(baseDoSite(req.url)).origin;
   const code = searchParams.get("code");
   // anti open redirect: resolve como o navegador faria e exige a mesma origem
   const u = new URL(searchParams.get("proximo") || "/hoje", origin);
