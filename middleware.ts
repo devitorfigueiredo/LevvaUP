@@ -24,7 +24,12 @@ export async function middleware(req: NextRequest) {
         },
       })
     : null;
-  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  let user = null;
+  try {
+    user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  } catch {
+    // falha fechada: erro do Supabase = deslogado
+  }
 
   const ir = (destino: string) => {
     const r = NextResponse.redirect(new URL(destino, req.url));
@@ -36,9 +41,12 @@ export async function middleware(req: NextRequest) {
   if (!user) return publica ? res : ir("/entrar");
   if (publica && pathname !== "/entrar" && pathname !== "/criar-conta") return res;
 
-  const { data: perfil } = await supabase!
-    .from("profiles").select("nome, nascimento, aceite_termos_em, termos_versao").eq("id", user.id).maybeSingle();
-  const completo = perfilCompleto(perfil, hojeEmSaoPaulo());
+  let completo = false; // erro na consulta = perfil incompleto
+  try {
+    const { data: perfil } = await supabase!
+      .from("profiles").select("nome, nascimento, aceite_termos_em, termos_versao").eq("id", user.id).maybeSingle();
+    completo = perfilCompleto(perfil, hojeEmSaoPaulo());
+  } catch {}
 
   if (publica) return completo ? ir("/hoje") : res; // /entrar e /criar-conta
   if (!completo && pathname !== "/completar-perfil") return ir("/completar-perfil");
@@ -46,5 +54,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icone-.*\.png|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icone-.*\\.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
