@@ -28,3 +28,15 @@ export function perfilCompleto(
   if (p.termos_versao !== TERMOS_VERSAO) return false;
   return maiorDeIdade(p.nascimento, hoje);
 }
+
+export function validarCompletarPerfil(
+  d: { nome: string; nascimento: string; aceite: boolean },
+  hoje?: Date,
+): Partial<Record<"nome" | "nascimento" | "aceite", string>> {
+  const e: Partial<Record<"nome" | "nascimento" | "aceite", string>> = {};
+  if (!d.nome.trim()) e.nome = "Informe seu nome";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.nascimento)) e.nascimento = "Informe a data de nascimento";
+  else if (!maiorDeIdade(d.nascimento, hoje)) e.nascimento = "É preciso ter 18 anos ou mais";
+  if (!d.aceite) e.aceite = "É preciso aceitar os termos e a política de privacidade";
+  return e;
+}

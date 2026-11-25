@@ -10,7 +10,7 @@
 | 3 | Banco, RLS, bucket e gate | bloqueado: falta criar projeto Supabase (migração pronta, teste RLS pulado) |
 | 4 | Clientes Supabase e middleware | concluído |
 | 5 | Cadastro por e-mail, login e recuperação | concluído (testes manuais pendentes: projeto Supabase) |
-| 6 | Google e completar perfil | a fazer |
+| 6 | Google e completar perfil | concluído (testes manuais pendentes: projeto Supabase + credenciais Google) |
 | 7 | Menu de 5 telas, perfil e foto | a fazer |
 | 8 | Minha conta, termos e privacidade | a fazer |
 | 9 | Publicar | a fazer |
