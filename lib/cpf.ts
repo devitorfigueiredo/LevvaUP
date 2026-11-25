@@ -17,5 +17,6 @@ export function cpfValido(cpf: string): boolean {
 
 // Hash guardado no lugar do CPF em texto puro; o segredo fica fora do banco.
 export function cpfHash(cpf: string, segredo: string): string {
+  if (!segredo) throw new Error("CPF_SEGREDO ausente: hash sem segredo seria fraco");
   return createHmac("sha256", segredo).update(soDigitos(cpf)).digest("hex");
 }

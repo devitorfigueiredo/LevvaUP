@@ -24,3 +24,12 @@ describe("cpf", () => {
     expect(cpfHash("52998224725", "s")).not.toContain("52998224725");
   });
 });
+
+describe("cpfHash segredo", () => {
+  it("recusa segredo vazio para não enfraquecer o hash", () => {
+    expect(() => cpfHash("52998224725", "")).toThrow();
+  });
+  it("segredos diferentes geram hashes diferentes", () => {
+    expect(cpfHash("52998224725", "a")).not.toBe(cpfHash("52998224725", "b"));
+  });
+});
