@@ -1,0 +1,18 @@
+"use server";
+import { redirect } from "next/navigation";
+import type { Estado } from "@/lib/cadastro";
+import { clienteServidor } from "@/lib/supabase/servidor";
+
+export async function entrar(_: Estado, form: FormData): Promise<Estado> {
+  const email = String(form.get("email") ?? "").trim();
+  const password = String(form.get("senha") ?? "");
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+    return { erros: { geral: "Entrada indisponível no momento." } };
+  try {
+    const { error } = await (await clienteServidor()).auth.signInWithPassword({ email, password });
+    if (error) return { erros: { geral: "E-mail ou senha incorretos" } };
+  } catch {
+    return { erros: { geral: "Entrada indisponível no momento." } };
+  }
+  redirect("/hoje"); // o middleware leva a /completar-perfil se faltar algo
+}
