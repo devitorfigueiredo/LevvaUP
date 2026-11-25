@@ -16,7 +16,7 @@ export async function GET() {
 
   const corpo = {
     exportado_em: new Date().toISOString(),
-    conta: { email: user.email ?? null, criado_em: user.created_at, provedores: user.app_metadata?.providers ?? [] },
+    conta: { email: user.email ?? null, criado_em: user.created_at, provedores: user.app_metadata?.providers ?? [], metadados: user.user_metadata },
     perfil,
     eventos: eventos ?? [],
   };

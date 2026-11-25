@@ -2,9 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hojeEmSaoPaulo } from "@/lib/idade";
 import { perfilCompleto } from "@/lib/perfil";
+import { destino, precisaPerfil } from "@/lib/rotas";
 
-const PUBLICAS = ["/", "/entrar", "/criar-conta", "/recuperar-senha", "/nova-senha", "/termos", "/privacidade"];
-const ehPublica = (p: string) => PUBLICAS.includes(p) || p === "/auth" || p.startsWith("/auth/");
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -16,10 +15,11 @@ export async function middleware(req: NextRequest) {
     ? createServerClient(url, anon, {
         cookies: {
           getAll: () => req.cookies.getAll(),
-          setAll(lista) {
+          setAll(lista, headers) {
             lista.forEach(({ name, value }) => req.cookies.set(name, value));
             res = NextResponse.next({ request: req });
             lista.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
+            Object.entries(headers ?? {}).forEach(([k, v]) => res.headers.set(k, v)); // anti-cache do @supabase/ssr
           },
         },
       })
@@ -31,26 +31,27 @@ export async function middleware(req: NextRequest) {
     // falha fechada: erro do Supabase = deslogado
   }
 
-  const ir = (destino: string) => {
-    const r = NextResponse.redirect(new URL(destino, req.url));
+  const ir = (alvo: string) => {
+    const r = NextResponse.redirect(new URL(alvo, req.url));
     res.cookies.getAll().forEach((c) => r.cookies.set(c));
+    for (const h of ["Cache-Control", "Expires", "Pragma"]) {
+      const v = res.headers.get(h);
+      if (v) r.headers.set(h, v);
+    }
     return r;
   };
 
-  const publica = ehPublica(pathname);
-  if (!user) return publica ? res : ir("/entrar");
-  if (publica && pathname !== "/entrar" && pathname !== "/criar-conta") return res;
-
   let completo = false; // erro na consulta = perfil incompleto
-  try {
-    const { data: perfil } = await supabase!
-      .from("profiles").select("nome, nascimento, aceite_termos_em, termos_versao").eq("id", user.id).maybeSingle();
-    completo = perfilCompleto(perfil, hojeEmSaoPaulo());
-  } catch {} // falha fechada: completo continua false
+  if (user && precisaPerfil(pathname)) {
+    try {
+      const { data: perfil } = await supabase!
+        .from("profiles").select("nome, nascimento, aceite_termos_em, termos_versao").eq("id", user.id).maybeSingle();
+      completo = perfilCompleto(perfil, hojeEmSaoPaulo());
+    } catch {} // falha fechada: completo continua false
+  }
 
-  if (publica) return completo ? ir("/hoje") : res; // /entrar e /criar-conta
-  if (!completo && pathname !== "/completar-perfil") return ir("/completar-perfil");
-  return res;
+  const alvo = destino(pathname, !!user, completo);
+  return alvo ? ir(alvo) : res;
 }
 
 export const config = {

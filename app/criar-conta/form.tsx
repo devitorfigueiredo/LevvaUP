@@ -33,7 +33,7 @@ export function FormCadastro() {
   return (
     <form action={(f) => { setCpf(""); acao(f); }} noValidate>
       {e.geral && <p className="erro" role="alert">{e.geral}</p>}
-      {campo("nome", "Nome", { autoComplete: "name" })}
+      {campo("nome", "Nome", { autoComplete: "name", maxLength: 120 })}
       {campo("email", "E-mail", { type: "email", autoComplete: "email" })}
       {campo("cpf", "CPF", {
         inputMode: "numeric", autoComplete: "off", value: cpf, onChange: (ev) => setCpf(mascara(ev.target.value)),

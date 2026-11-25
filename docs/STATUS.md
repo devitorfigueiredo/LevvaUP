@@ -1,6 +1,6 @@
 # STATUS
 
-**Fase atual:** 1 — login, perfil, permissões, navegação e visual.
+**Fase atual:** 1 — login, perfil, permissões, navegação e visual. Código da fase 1 pronto (revisão final aplicada); falta a Tarefa 9 (publicação) e os testes manuais.
 
 ## Tarefas da fase 1
 | # | Tarefa | Situação |
@@ -13,4 +13,4 @@
 | 6 | Google e completar perfil | concluído (testes manuais pendentes: projeto Supabase + credenciais Google) |
 | 7 | Menu de 5 telas, perfil e foto | concluído (testes manuais pendentes: projeto Supabase + celular) |
 | 8 | Minha conta, termos e privacidade | concluído (testes manuais pendentes: projeto Supabase) |
-| 9 | Publicar | a fazer |
+| 9 | Publicar | pendente (publicação) |

@@ -35,6 +35,7 @@ export function validarCompletarPerfil(
 ): Partial<Record<"nome" | "nascimento" | "aceite", string>> {
   const e: Partial<Record<"nome" | "nascimento" | "aceite", string>> = {};
   if (!d.nome.trim()) e.nome = "Informe seu nome";
+  else if (d.nome.trim().length > 120) e.nome = "O nome deve ter até 120 caracteres";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.nascimento)) e.nascimento = "Informe a data de nascimento";
   else if (!maiorDeIdade(d.nascimento, hoje)) e.nascimento = "É preciso ter 18 anos ou mais";
   if (!d.aceite) e.aceite = "É preciso aceitar os termos e a política de privacidade";

@@ -9,7 +9,7 @@ export async function recuperar(_: Estado, form: FormData): Promise<Estado> {
     return { erros: { geral: "Recuperação indisponível no momento." } };
   try {
     await (await clienteServidor()).auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/callback?proximo=/nova-senha`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?proximo=/nova-senha`,
     });
   } catch {
     return { erros: { geral: "Recuperação indisponível no momento." } };

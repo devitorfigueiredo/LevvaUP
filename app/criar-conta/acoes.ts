@@ -9,7 +9,6 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 
 const GERAL = "Não foi possível criar a conta com esses dados.";
 
-
 export async function criarConta(_: Estado, form: FormData): Promise<Estado> {
   const txt = (k: string) => String(form.get(k) ?? "");
   const d = {
@@ -40,7 +39,7 @@ export async function criarConta(_: Estado, form: FormData): Promise<Estado> {
       email: d.email, password: d.senha,
       options: {
         data: { nome: d.nome, nascimento: d.nascimento, termos_versao: TERMOS_VERSAO },
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/callback`,
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
       },
     });
     // E-mail já existente pode vir sem erro e sem identities: resposta genérica, nada é apagado.

@@ -21,7 +21,7 @@ export function FormPerfil({ p }: { p: Pick<Perfil, "nome" | "altura_cm" | "peso
     <form action={acao} noValidate>
       {e.geral && <p className="erro" role="alert">{e.geral}</p>}
       {estado.ok && <p role="status">Perfil salvo.</p>}
-      {campo("nome", "Nome", { autoComplete: "name", required: true })}
+      {campo("nome", "Nome", { autoComplete: "name", required: true, maxLength: 120 })}
       {campo("altura", "Altura (cm), opcional", { inputMode: "numeric" })}
       {campo("peso", "Peso (kg), opcional", { inputMode: "decimal" })}
       <p>

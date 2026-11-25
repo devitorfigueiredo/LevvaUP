@@ -19,9 +19,9 @@ export async function completarPerfil(_: Estado, form: FormData): Promise<Estado
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar");
 
-  const { error } = await supabase.from("profiles").update({
+  const { data, error } = await supabase.from("profiles").update({
     nome: d.nome, nascimento: d.nascimento, termos_versao: TERMOS_VERSAO, aceite_termos_em: new Date().toISOString(),
-  }).eq("id", user.id);
-  if (error) return { erros: { geral: "Não foi possível salvar. Tente novamente." }, valores };
+  }).eq("id", user.id).select("id");
+  if (error || !data?.length) return { erros: { geral: "Não foi possível salvar. Tente novamente." }, valores };
   redirect("/hoje");
 }

@@ -17,7 +17,7 @@ export function FormCompletarPerfil({ nome }: { nome: string }) {
   return (
     <form action={acao} noValidate>
       {e.geral && <p className="erro" role="alert">{e.geral}</p>}
-      {campo("nome", "Nome", { autoComplete: "name", defaultValue: v.nome ?? nome })}
+      {campo("nome", "Nome", { autoComplete: "name", maxLength: 120, defaultValue: v.nome ?? nome })}
       {campo("nascimento", "Data de nascimento", { type: "date", defaultValue: v.nascimento })}
       <p>
         <input id="aceite" name="aceite" type="checkbox" aria-invalid={!!e.aceite}
