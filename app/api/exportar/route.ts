@@ -7,7 +7,8 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ erro: "Não autenticado" }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
-  const { data: perfil } = await supabase.from("profiles").select("id, nome, foto_path, nascimento, altura_cm, peso_kg, objetivo, termos_versao, aceite_termos_em, criado_em, atualizado_em").eq("id", user.id).maybeSingle();
+  const { data: perfil, error: ePerfil } = await supabase.from("profiles").select("id, nome, foto_path, nascimento, altura_cm, peso_kg, objetivo, termos_versao, aceite_termos_em, criado_em, atualizado_em").eq("id", user.id).maybeSingle();
+  if (ePerfil) return NextResponse.json({ erro: "Não foi possível exportar agora." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   const admin = clienteAdmin();
   const { data: eventos } = await admin.from("audit_events").select("tipo, criado_em")
     .eq("user_id", user.id).order("criado_em", { ascending: true });
