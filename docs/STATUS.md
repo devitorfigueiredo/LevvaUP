@@ -1,0 +1,16 @@
+# STATUS
+
+**Fase atual:** 1 — login, perfil, permissões, navegação e visual.
+
+## Tarefas da fase 1
+| # | Tarefa | Situação |
+|---|---|---|
+| 1 | Esqueleto, visual base e documentação | em andamento |
+| 2 | Regras puras: senha, CPF, idade | a fazer |
+| 3 | Banco, RLS, bucket e gate | a fazer |
+| 4 | Clientes Supabase e middleware | a fazer |
+| 5 | Cadastro por e-mail, login e recuperação | a fazer |
+| 6 | Google e completar perfil | a fazer |
+| 7 | Menu de 5 telas, perfil e foto | a fazer |
+| 8 | Minha conta, termos e privacidade | a fazer |
+| 9 | Publicar | a fazer |
