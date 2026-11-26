@@ -15,3 +15,14 @@ Evidências de aceite, por fase. Cada teste: data, o que foi verificado, resulta
 
 ## Etapa 00
 - 2026-11-25: `npx vitest run` → 74 passed, 6 skipped (o arquivo `rls.test.ts` pula sem Supabase). `npx tsc --noEmit` sem erros. `npm run build` ok. Capturas das telas públicas em `docs/relatorios/telas/`. Nenhuma funcionalidade alterada nesta etapa.
+
+## Etapa 01
+- Tarefa 3 (telas de família): `tests/rotas.test.ts` cobre `/convite/...` público (anônimo, logado incompleto, logado completo). Verificações manuais, todas PENDENTE (exigem projeto Supabase com a migração 0003 aplicada e duas contas com e-mails confirmados):
+  - Criar família em /mais/familia (a conta vira administrador); nome vazio ou com mais de 80 caracteres → erro.
+  - Convidar por e-mail: o link aparece uma vez (Copiar e Enviar pelo WhatsApp funcionam); recarregar a página não mostra o link de novo; o convite aparece em pendentes e pode ser cancelado.
+  - Aceitar com o e-mail certo → entra na família e cai em /mais/familia; com outro e-mail, link expirado, já usado ou token errado → "Convite inválido, expirado, já usado ou para outro e-mail."; anônimo em /convite/{token} → explica e leva a Entrar/Criar conta.
+  - Interruptor de compartilhamento: desligado, o outro membro não lê o perfil; ligado, lê altura, peso, objetivo e nascimento.
+  - Dependentes: adicionar (nome e nascimento passado; data futura → erro), mostra só nome e idade; adicionar outro responsável; um membro sem responsabilidade não vê o dependente.
+  - Remover membro (só administrador); sair da família com confirmação; o último membro vê o aviso e, ao sair, família e dependentes somem; sair sendo o único administrador promove outro.
+  - Excluir a conta de quem está em família (o gatilho do banco cuida da saída).
+  - Exportar dados: o JSON traz `familia` (nome, papel, compartilha_perfil; `null` sem família) e `dependentes` (nome, nascimento).

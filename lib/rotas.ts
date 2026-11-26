@@ -1,5 +1,5 @@
 const PUBLICAS = ["/", "/entrar", "/criar-conta", "/recuperar-senha", "/nova-senha", "/termos", "/privacidade", "/sair"];
-export const ehPublica = (p: string) => PUBLICAS.includes(p) || p === "/auth" || p.startsWith("/auth/");
+export const ehPublica = (p: string) => PUBLICAS.includes(p) || p === "/auth" || p.startsWith("/auth/") || p.startsWith("/convite/");
 
 const SO_LOGIN = ["/completar-perfil", "/api/exportar"]; // exigem login, mas não perfil completo
 const VAI_PARA_HOJE = ["/entrar", "/criar-conta", "/completar-perfil"]; // com perfil completo, redireciona

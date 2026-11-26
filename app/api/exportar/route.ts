@@ -9,6 +9,18 @@ export async function GET() {
 
   const { data: perfil, error: ePerfil } = await supabase.from("profiles").select("id, nome, foto_path, nascimento, altura_cm, peso_kg, objetivo, termos_versao, aceite_termos_em, criado_em, atualizado_em").eq("id", user.id).maybeSingle();
   if (ePerfil) return NextResponse.json({ erro: "Não foi possível exportar agora." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  const erroExport = () => NextResponse.json({ erro: "Não foi possível exportar agora." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  // Família e dependentes sob minha responsabilidade: leitura com a sessão do usuário (RLS).
+  const { data: membro, error: eMembro } = await supabase.from("membros").select("familia_id, papel, compartilha_perfil").eq("user_id", user.id).maybeSingle();
+  if (eMembro) return erroExport();
+  let familia: { nome: string; papel: string; compartilha_perfil: boolean } | null = null;
+  if (membro) {
+    const { data: f, error: eFam } = await supabase.from("familias").select("nome").eq("id", membro.familia_id).maybeSingle();
+    if (eFam || !f) return erroExport();
+    familia = { nome: f.nome, papel: membro.papel, compartilha_perfil: membro.compartilha_perfil };
+  }
+  const { data: dependentes, error: eDep } = await supabase.from("dependentes").select("nome, nascimento").order("nome");
+  if (eDep) return erroExport();
   const admin = clienteAdmin();
   const { data: eventos } = await admin.from("audit_events").select("tipo, criado_em")
     .eq("user_id", user.id).order("criado_em", { ascending: true });
@@ -18,6 +30,8 @@ export async function GET() {
     exportado_em: new Date().toISOString(),
     conta: { email: user.email ?? null, criado_em: user.created_at, provedores: user.app_metadata?.providers ?? [], metadados: user.user_metadata },
     perfil,
+    familia,
+    dependentes: dependentes ?? [],
     eventos: eventos ?? [],
   };
   return new NextResponse(JSON.stringify(corpo, null, 2), {
