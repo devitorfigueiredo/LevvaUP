@@ -16,6 +16,10 @@ export default function Page() {
       <p>Para criar sua conta, personalizar o app e mostrar a sua evolução. Não usamos seus dados para outra finalidade.</p>
       <h2>Quem guarda</h2>
       <p>Os dados ficam no provedor Supabase, que atua como operador de armazenamento.</p>
+      <h2>Família</h2>
+      <p>Entrar em uma família é opcional. Os membros veem só o nome e o papel uns dos outros. Seu perfil (altura, peso, objetivo e data de nascimento) só fica visível para a família se você ligar o compartilhamento. O administrador da família não vê seus dados além disso.</p>
+      <h2>Dependentes e crianças</h2>
+      <p>Um responsável cadastra nome e data de nascimento de dependentes, inclusive crianças, que não têm login. Só os responsáveis veem esses dados. Se a família ficar vazia, a família e seus dependentes são apagados. A exportação inclui os dependentes pelos quais você é responsável.</p>
       <h2>Anúncios e rastreadores</h2>
       <p>Não há anúncios nem rastreadores.</p>
       <h2>Limites do app</h2>

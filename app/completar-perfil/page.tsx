@@ -10,12 +10,20 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar");
   const { data: perfil } = await supabase.from("profiles").select("nome").eq("id", user.id).maybeSingle();
+
+  const { data: membros, error } = await supabase.rpc("membros_da_familia");
+  const aviso = error || !membros?.length
+    ? null
+    : membros.length === 1
+      ? "Você é o único membro da família: a família e todos os dependentes cadastrados serão apagados junto."
+      : "Você sairá da família. Se for o único administrador, outro membro vira administrador, e os dependentes sob sua responsabilidade passam para os administradores.";
   return (
     <main style={{ maxWidth: 480, margin: "0 auto", padding: 16 }}>
       <h1>Completar perfil</h1>
       <FormCompletarPerfil nome={perfil?.nome ?? ""} />
       <form action="/sair" method="post"><button className="botao">Sair</button></form>
       <h2>Excluir minha conta</h2>
+      {aviso && <p role="note"><strong>{aviso}</strong></p>}
       <FormExcluir />
       <p><a href="/api/exportar">Baixar meus dados</a></p>
     </main>

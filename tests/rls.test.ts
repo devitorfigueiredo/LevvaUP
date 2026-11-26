@@ -95,6 +95,7 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os d
   });
 });
 
+// Os casos abaixo são encadeados e compartilham estado: uma falha se propaga para os seguintes.
 describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: famílias, compartilhamento, dependentes e convites", () => {
   let admin: SupabaseClient;
   const run = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

@@ -75,7 +75,7 @@ export default async function Page() {
               <h3>Convites pendentes</h3>
               <ul>
                 {convites.map((c) => (
-                  <li key={c.id}>{c.email} ({c.papel === "admin" ? "administrador" : "adulto"}) <CancelarConvite id={c.id} /></li>
+                  <li key={c.id}>{c.email} ({c.papel === "admin" ? "administrador" : "adulto"}) <CancelarConvite id={c.id} email={c.email} /></li>
                 ))}
               </ul>
             </>
@@ -92,7 +92,7 @@ export default async function Page() {
             return (
               <li key={d.id}>
                 {d.nome}, {idade} {idade === 1 ? "ano" : "anos"}. Responsáveis: {rs.map(nomeDe).join(", ")}
-                <AdicionarResponsavel dependenteId={d.id} candidatos={membros.filter((m) => !rs.includes(m.user_id))} />
+                <AdicionarResponsavel dependenteId={d.id} nome={d.nome} candidatos={membros.filter((m) => !rs.includes(m.user_id))} />
               </li>
             );
           })}

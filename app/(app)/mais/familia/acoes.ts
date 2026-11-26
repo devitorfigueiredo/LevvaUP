@@ -1,12 +1,10 @@
 "use server";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { Estado } from "@/lib/cadastro";
 import { gerarToken, hashToken, linkDoConvite } from "@/lib/convite";
 import { hojeEmSaoPaulo, idadeEm } from "@/lib/idade";
 import { clienteServidor } from "@/lib/supabase/servidor";
-import { baseDoSite } from "@/lib/url";
 
 const GENERICA = "Não foi possível concluir. Tente novamente.";
 // Mensagens das RPCs que já são para o usuário; qualquer outra vira a genérica.
@@ -48,15 +46,15 @@ export async function convidar(_: Estado, form: FormData): Promise<Estado> {
   const papel = txt(form, "papel");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) return { erros: { email: "Informe um e-mail válido" } };
   if (papel !== "admin" && papel !== "adulto") return { erros: { papel: "Escolha o papel" } };
+  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  if (!base) return { erros: { geral: GENERICA } };
   const supabase = await sessao();
   const token = gerarToken();
   const { error } = await supabase.rpc("criar_convite", { p_email: email, p_papel: papel, p_token_hash: await hashToken(token) });
   if (error) return falha(error);
-  const h = await headers();
-  const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "localhost"}`;
   revalidatePath("/mais/familia");
   // O link só existe neste retorno: o banco guarda apenas o hash.
-  return { ok: true, valores: { link: linkDoConvite(baseDoSite(origem), token), email } };
+  return { ok: true, valores: { link: linkDoConvite(base, token), email } };
 }
 
 export async function cancelarConvite(_: Estado, form: FormData): Promise<Estado> {

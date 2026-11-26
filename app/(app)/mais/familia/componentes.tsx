@@ -9,8 +9,8 @@ import {
 type Acao = (e: Estado, f: FormData) => Promise<Estado>;
 
 // Formulário com estado: erro geral em role=alert; `filhos` recebe os erros por campo.
-function Form({ acao, botao, ocupado, sec, filhos, aviso }: {
-  acao: Acao; botao: string; ocupado: string; sec?: boolean; aviso?: string;
+function Form({ acao, botao, ocupado, sec, filhos, aviso, rotuloAria }: {
+  acao: Acao; botao: string; rotuloAria?: string; ocupado: string; sec?: boolean; aviso?: string;
   filhos?: (erros: Record<string, string>) => ReactNode;
 }) {
   const [estado, a, pendente] = useActionState(acao, {});
@@ -20,7 +20,7 @@ function Form({ acao, botao, ocupado, sec, filhos, aviso }: {
       {erros.geral && <p className="erro" role="alert">{erros.geral}</p>}
       {estado.ok && aviso && <p role="status">{aviso}</p>}
       {filhos?.(erros)}
-      <button className={sec ? "botao botao-sec" : "botao"} disabled={pendente}>{pendente ? ocupado : botao}</button>
+      <button className={sec ? "botao botao-sec" : "botao"} disabled={pendente} aria-label={rotuloAria}>{pendente ? ocupado : botao}</button>
     </form>
   );
 }
@@ -46,7 +46,7 @@ export function Compartilhamento({ ligado }: { ligado: boolean }) {
   return (
     <section className="cartao" aria-labelledby="h-comp">
       <h2 id="h-comp">Compartilhar meu perfil com a família</h2>
-      <p>Desligado: só você vê seu perfil. Ligado: os membros da família veem altura, peso, objetivo e data de nascimento.</p>
+      <p>Desligado: só você vê seu perfil. Ligado: os membros da família podem ver seu perfil (altura, peso, objetivo, data de nascimento e foto).</p>
       <p><strong>{ligado ? "Ligado" : "Desligado"}</strong></p>
       <Form acao={definirCompartilhamento} botao={ligado ? "Desligar" : "Ligar"} ocupado="Salvando..." sec
         filhos={() => <input type="hidden" name="compartilha" value={ligado ? "nao" : "sim"} />} />
@@ -104,8 +104,8 @@ export function FormConvidar() {
   );
 }
 
-export function CancelarConvite({ id }: { id: string }) {
-  return <Form acao={cancelarConvite} botao="Cancelar convite" ocupado="Cancelando..." sec
+export function CancelarConvite({ id, email }: { id: string; email: string }) {
+  return <Form acao={cancelarConvite} botao="Cancelar convite" rotuloAria={`Cancelar convite de ${email}`} ocupado="Cancelando..." sec
     filhos={() => <input type="hidden" name="id" value={id} />} />;
 }
 
@@ -126,11 +126,11 @@ export function FormDependente() {
   );
 }
 
-export function AdicionarResponsavel({ dependenteId, candidatos }: { dependenteId: string; candidatos: { user_id: string; nome: string }[] }) {
+export function AdicionarResponsavel({ dependenteId, nome, candidatos }: { dependenteId: string; nome: string; candidatos: { user_id: string; nome: string }[] }) {
   if (!candidatos.length) return null;
   const id = `resp-${dependenteId}`;
   return (
-    <Form acao={adicionarResponsavel} botao="Adicionar responsável" ocupado="Adicionando..." sec
+    <Form acao={adicionarResponsavel} botao="Adicionar responsável" rotuloAria={`Adicionar responsável para ${nome}`} ocupado="Adicionando..." sec
       filhos={() => (
         <p>
           <input type="hidden" name="dependente" value={dependenteId} />
