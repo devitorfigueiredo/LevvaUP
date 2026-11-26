@@ -62,10 +62,11 @@ Gatilho `membro_saiu` (after delete em `membros`, security definer; vale para RP
 
 ## Gatilhos
 - `handle_new_user` (após insert em auth.users, security definer, `search_path=''`): cria `profiles` a partir dos metadados (nome ≤120, nascimento só se data válida, aceite só se vier versão dos termos). Nunca derruba o cadastro.
-- `set_atualizado_em`: atualiza a data ao alterar perfil.
+- `set_atualizado_em`: atualiza a data ao alterar perfil ou dependente.
+- `dependentes` (0004): recusa data de nascimento no futuro, inclusive em edição direta.
 
 ## Storage
 Bucket `avatars` privado, 2 MB, só `image/webp`. Policy: cada conta lê/grava só a pasta `{auth.uid()}/`. Exibição por link assinado (1 h).
 
 ## Prova de isolamento
-`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família) a remoção pelo admin, a promoção de admin e a passagem de dependentes órfãos ao sair ou ao excluir a conta, e a família apagada quando o último membro exclui a conta. Roda sozinho quando houver chaves no `.env.local`.
+`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família), a remoção pelo admin, a promoção de admin e a passagem de dependentes órfãos ao sair ou ao excluir a conta, e a família apagada quando o último membro exclui a conta. Roda sozinho quando houver chaves no `.env.local`.

@@ -1,4 +1,4 @@
--- Fase 1: perfis, identidade privada, papéis, auditoria, RLS e bucket de fotos.
+-- Fase 1: perfis, papéis, auditoria, RLS e bucket de fotos.
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,

@@ -22,21 +22,23 @@ Supabase (projeto próprio, a criar)
 ## Camadas
 | Camada | Onde | Regra |
 |---|---|---|
-| Regras puras | `lib/*.ts` (senha, idade, perfil, cadastro, conta, foto, limite, rotas) | Sem banco; 100% cobertas por testes Vitest |
+| Regras puras | `lib/*.ts` (senha, idade, perfil, cadastro, conta, foto, limite, rotas, url, convite) | Sem banco; 100% cobertas por testes Vitest |
 | Acesso a dados | `lib/supabase/servidor.ts`, `navegador.ts`, `admin.ts` | `admin.ts` usa a chave service e é `server-only` |
 | Regra de acesso | `middleware.ts` + `lib/rotas.ts` (`destino()`) | Sem login → /entrar; perfil incompleto → /completar-perfil; falha fecha |
 | Telas | `app/` | Públicas na raiz; logadas no grupo `app/(app)/` com menu inferior |
 | Banco | `supabase/migrations/` | Migrações versionadas; nunca editar uma já aplicada |
 
 ## Rotas
-- Públicas: `/`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`, `/termos`, `/privacidade`, `/sair` (POST), `/auth/callback`.
+- Públicas: `/`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`, `/termos`, `/privacidade`, `/sair` (POST), `/auth/callback`, `/convite/[token]` (aceitar exige login e perfil completo).
 - Só login (perfil pode estar incompleto): `/completar-perfil`, `/api/exportar`.
-- Login + perfil completo: `/hoje`, `/alimentacao`, `/movimento`, `/evolucao`, `/mais`, `/mais/perfil`, `/mais/conta`.
+- Login + perfil completo: `/hoje`, `/alimentacao`, `/movimento`, `/evolucao`, `/mais`, `/mais/perfil`, `/mais/conta`, `/mais/familia`.
 
 ## Segurança e privacidade
-- Isolamento entre contas em duas camadas: toda consulta usa o id de `getUser()` **e** a RLS do banco só libera a própria linha/pasta.
+- Isolamento em duas camadas: toda consulta usa o id de `getUser()` **e** a RLS do banco só libera a própria linha/pasta, o perfil de membros da família que ligaram o compartilhamento e os dependentes de que a pessoa é responsável. Escrita da família só por funções do banco.
 - CPF: não é coletado.
-- Limite de 5 tentativas de cadastro por IP a cada 10 min (memória do processo).
+- Limites (memória do processo): cadastro 5 / 10 min por IP; login 10 / 10 min por IP+e-mail.
+- Família: ver `SECURITY.md` (quem vê o quê) e `DATABASE.md` (tabelas, funções, gatilho de saída).
+- Compras e estoque (M09–M11): previstos como tabelas ligadas à `familia_id` (ou à conta), com a mesma regra de RLS por família. Não implementados.
 - Link de retorno do login só aceita endereço do próprio site (anti open redirect).
 - Cabeçalhos anti-cache da sessão preservados no middleware.
 - Sem IA, sem API paga, sem anúncios, sem rastreadores.

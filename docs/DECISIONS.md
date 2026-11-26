@@ -25,3 +25,20 @@ Decisões da fase 1 (spec `docs/superpowers/specs/2026-11-25-fase1-design.md`).
 - Programação tradicional; nada depende de IA ou API paga.
 - A fase 1 do PDF passa a se chamar Etapa 01. Seu código foi feito antes destas regras e fica preservado, aguardando aprovação.
 - Nomes do trigger de perfil truncados em 120 caracteres para respeitar o limite do banco sem derrubar o cadastro pelo Google.
+
+## 2026-11-25/26 — Etapa 01 (E1), após a auditoria da Etapa 00
+Substituem as decisões de 2026-11-25 sobre "só individual" e CPF.
+- **Uso familiar, sem fim comercial.** Separação entre conta de acesso, família (grupo) e perfis individuais; uso individual continua possível.
+- **Sem CPF.** Cadastro: nome, e-mail, data de nascimento, senha e aceite; identificação interna pelo uuid da conta. Tabela de hash de CPF removida.
+- Contas só para maiores de 18; crianças e pessoas sem login entram como **dependentes**, vistos só pelos responsáveis.
+- Uma conta pertence a no máximo uma família. Papéis: administrador familiar e adulto.
+- **Privacidade:** o administrador não vê dados de saúde de outros adultos. Perfil visível à família só se o adulto ligar o compartilhamento (padrão desligado).
+- **Convites** por link de uso único (7 dias), só para o e-mail convidado e confirmado; enviado por "Copiar" ou WhatsApp; o banco guarda só o hash do token e confere o token dentro do banco.
+- **Saída da família** tratada no banco (gatilho): vale para sair, ser removido ou excluir a conta. Sem admin → o membro mais antigo vira admin; dependente sem responsável → passa aos admins; família vazia → apagada com dependentes (aviso na tela).
+- Convite só é aceito por conta com perfil completo (18+ e termos aceitos).
+- Limite de tentativas de login (10 / 10 min por IP+e-mail) além do de cadastro.
+- Redirecionamentos pela `NEXT_PUBLIC_SITE_URL`.
+- **Supabase:** a conta atual já usa os 2 projetos grátis; Prancha OS e Radar não são tocados. Decisão do Vitor: conta Supabase nova e grátis só do LevvaUp, com projeto de teste agora e de produção depois.
+- **Identidade:** LevvaUp como marca proposta, Vida em Família como conceito; design atual não aprovado; logo com fundo transparente em `public/marca/`.
+- **Módulo de compras** (M09–M11) previsto na arquitetura, ligado à família; não implementado.
+- Numeração: macroetapas E0–E5 e módulos M00–M25.
