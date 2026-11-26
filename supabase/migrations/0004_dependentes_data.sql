@@ -3,7 +3,7 @@ create function public.dependentes_valida_data() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if new.nascimento > current_date then
-    raise exception 'Data de nascimento inválida.';
+    raise exception 'Data de nascimento inválida' using errcode = '22023';
   end if;
   return new;
 end $$;
