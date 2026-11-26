@@ -51,14 +51,14 @@ RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário. Membro
 - `criar_familia(p_nome)`: nome 1–80; falha se já estiver em família; quem cria vira admin.
 - `membros_da_familia()`: `user_id, nome, papel, compartilha_perfil` da própria família.
 - `criar_convite(p_email, p_papel, p_token_hash)`: só admin; e-mail normalizado; papel admin|adulto; vale 7 dias.
-- `aceitar_convite(p_token_hash)`: e-mail do JWT igual ao do convite, não usado, não expirado, conta sem família; trava a linha (aceite único).
-- `remover_membro(p_user)`: só admin, não a si; tira também as responsabilidades por dependentes.
-- `sair_da_familia()`: tira as responsabilidades; se não sobra admin, o membro mais antigo vira admin; família vazia é apagada (dependentes e convites juntos).
+- `aceitar_convite(p_token)`: recebe o token cru e calcula o SHA-256 no banco; e-mail **confirmado** em `auth.users` igual ao do convite, não usado, não expirado, conta sem família; trava a linha (aceite único).
+- `remover_membro(p_user)`: trava a família, confere de novo que é admin; não a si; membro da mesma família. O resto fica com o gatilho `membro_saiu`.
+- `sair_da_familia()`: trava a família e apaga o próprio vínculo; o resto fica com o gatilho `membro_saiu`.
 - `definir_compartilhamento(p_compartilha)`: liga/desliga o compartilhamento do próprio perfil.
 - `criar_dependente(p_nome, p_nascimento)`: nome 1–120, nascimento não futuro; quem cria vira responsável.
 - `adicionar_responsavel(p_dependente, p_user)`: chamador responsável; alvo da mesma família.
 
-Excluir conta: o app chama `sair_da_familia()` antes (o cascade sozinho não promove admin nem apaga família vazia).
+Gatilho `membro_saiu` (after delete em `membros`, security definer; vale para RPCs e para exclusão da conta via cascade de `auth.users`): trava a família (se ela já foi apagada, não faz nada); tira as responsabilidades de quem saiu; família vazia → apagada (dependentes e convites juntos); sem admin → o membro mais antigo vira admin; dependentes sem responsável passam a todos os admins.
 
 ## Gatilhos
 - `handle_new_user` (após insert em auth.users, security definer, `search_path=''`): cria `profiles` a partir dos metadados (nome ≤120, nascimento só se data válida, aceite só se vier versão dos termos). Nunca derruba o cadastro.
@@ -68,4 +68,4 @@ Excluir conta: o app chama `sair_da_familia()` antes (o cascade sozinho não pro
 Bucket `avatars` privado, 2 MB, só `image/webp`. Policy: cada conta lê/grava só a pasta `{auth.uid()}/`. Exibição por link assinado (1 h).
 
 ## Prova de isolamento
-`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família) e a promoção de admin ao sair. Roda sozinho quando houver chaves no `.env.local`.
+`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família) a remoção pelo admin, a promoção de admin e a passagem de dependentes órfãos ao sair ou ao excluir a conta, e a família apagada quando o último membro exclui a conta. Roda sozinho quando houver chaves no `.env.local`.

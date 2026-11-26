@@ -11,5 +11,5 @@ export async function hashToken(t: string): Promise<string> {
 }
 
 export function linkDoConvite(base: string, token: string): string {
-  return `${base}/convite/${token}`;
+  return `${base.replace(/\/+$/, "")}/convite/${token}`;
 }

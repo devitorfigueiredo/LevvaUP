@@ -14,5 +14,6 @@ describe("convite", () => {
 
   it("monta o link do convite", () => {
     expect(linkDoConvite("https://levvaup.com.br", "tok")).toBe("https://levvaup.com.br/convite/tok");
+    expect(linkDoConvite("https://levvaup.com.br//", "tok")).toBe("https://levvaup.com.br/convite/tok");
   });
 });

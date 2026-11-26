@@ -87,12 +87,12 @@ alter table public.dependentes enable row level security;
 alter table public.dependente_responsaveis enable row level security;
 
 create policy "membro vê a família" on public.familias for select to authenticated
-  using (id = public.minha_familia());
+  using (id = (select public.minha_familia()));
 create policy "admin renomeia" on public.familias for update to authenticated
   using (public.sou_admin_da(id)) with check (public.sou_admin_da(id));
 
 create policy "vê membros da própria família" on public.membros for select to authenticated
-  using (familia_id = public.minha_familia());
+  using (familia_id = (select public.minha_familia()));
 
 create policy "admin vê convites" on public.convites for select to authenticated
   using (public.sou_admin_da(familia_id));
@@ -113,7 +113,7 @@ create policy "responsável vê responsáveis" on public.dependente_responsaveis
 create policy "família lê perfil compartilhado" on public.profiles for select to authenticated
   using (exists (
     select 1 from public.membros m
-    where m.user_id = profiles.id and m.compartilha_perfil and m.familia_id = public.minha_familia()
+    where m.user_id = profiles.id and m.compartilha_perfil and m.familia_id = (select public.minha_familia())
   ));
 
 -- Grants explícitos (o Supabase dá tudo a anon/authenticated por padrão). Sem insert direto.
@@ -182,20 +182,24 @@ begin
   return v_id;
 end $$;
 
-create function public.aceitar_convite(p_token_hash text) returns uuid
+-- Recebe o token cru e calcula o hash aqui; e-mail vem de auth.users (confirmado), não do JWT.
+create function public.aceitar_convite(p_token text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   v_uid uuid := auth.uid();
-  v_email text := lower(btrim(auth.jwt() ->> 'email'));
+  v_email text;
   v_conv public.convites%rowtype;
 begin
   if v_uid is null then raise exception 'Não autenticado' using errcode = '42501'; end if;
+  select lower(btrim(u.email)) into v_email from auth.users u
+    where u.id = v_uid and u.email_confirmed_at is not null;
+  if v_email is null then raise exception 'Confirme seu e-mail antes de aceitar o convite' using errcode = '42501'; end if;
   -- for update: dois aceites simultâneos do mesmo link não criam dois vínculos.
-  select * into v_conv from public.convites c where c.token_hash = p_token_hash for update;
+  select * into v_conv from public.convites c
+    where c.token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex')
+    for update;
   if not found then raise exception 'Convite inválido' using errcode = 'P0001'; end if;
-  if v_email is null or v_conv.email <> v_email then
-    raise exception 'Este convite é para outro e-mail' using errcode = '42501';
-  end if;
+  if v_conv.email <> v_email then raise exception 'Este convite é para outro e-mail' using errcode = '42501'; end if;
   if v_conv.aceito_em is not null then raise exception 'Este convite já foi usado' using errcode = 'P0001'; end if;
   if v_conv.expira_em <= now() then raise exception 'Este convite expirou' using errcode = 'P0001'; end if;
   if exists (select 1 from public.membros m where m.user_id = v_uid) then
@@ -212,37 +216,66 @@ declare
   v_uid uuid := auth.uid();
   v_familia uuid := public.minha_familia();
 begin
-  if v_familia is null or not public.sou_admin_da(v_familia) then
+  if v_familia is null then
+    raise exception 'Só o administrador da família pode remover membros' using errcode = '42501';
+  end if;
+  perform 1 from public.familias f where f.id = v_familia for update;
+  -- Rechecagem depois da trava: o papel pode ter mudado enquanto esperava.
+  if not public.sou_admin_da(v_familia) then
     raise exception 'Só o administrador da família pode remover membros' using errcode = '42501';
   end if;
   if p_user = v_uid then raise exception 'Para sair, use "Sair da família"' using errcode = 'P0001'; end if;
   delete from public.membros m where m.familia_id = v_familia and m.user_id = p_user;
   if not found then raise exception 'Membro não encontrado' using errcode = 'P0001'; end if;
-  delete from public.dependente_responsaveis r using public.dependentes dep
-    where dep.id = r.dependente_id and dep.familia_id = v_familia and r.user_id = p_user;
 end $$;
 
+-- O gatilho membro_saiu promove admin, repassa dependentes órfãos ou apaga a família vazia.
 create function public.sair_da_familia() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
-  v_uid uuid := auth.uid();
   v_familia uuid := public.minha_familia();
 begin
   if v_familia is null then raise exception 'Você não está em uma família' using errcode = 'P0001'; end if;
-  -- Trava a família: saídas simultâneas não deixam a família sem admin.
+  -- Mesma ordem de trava que remover_membro (família, depois membro): evita deadlock entre os dois.
   perform 1 from public.familias f where f.id = v_familia for update;
-  delete from public.membros m where m.user_id = v_uid;
+  delete from public.membros m where m.user_id = auth.uid() and m.familia_id = v_familia;
+  if not found then raise exception 'Você não está em uma família' using errcode = 'P0001'; end if;
+end $$;
+
+-- Roda em toda saída: RPCs e exclusão da conta (cascade de auth.users → membros).
+create function public.membro_saiu() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Trava a família: saídas simultâneas não deixam a família sem admin.
+  perform 1 from public.familias f where f.id = old.familia_id for update;
+  if not found then return null; end if; -- família já apagada (cascade de familias → membros)
   delete from public.dependente_responsaveis r using public.dependentes dep
-    where dep.id = r.dependente_id and dep.familia_id = v_familia and r.user_id = v_uid;
-  if not exists (select 1 from public.membros m where m.familia_id = v_familia) then
-    delete from public.familias f where f.id = v_familia; -- cascade: dependentes e convites
-  elsif not exists (select 1 from public.membros m where m.familia_id = v_familia and m.papel = 'admin') then
+    where dep.id = r.dependente_id and dep.familia_id = old.familia_id and r.user_id = old.user_id;
+  if not exists (select 1 from public.membros m where m.familia_id = old.familia_id) then
+    delete from public.familias f where f.id = old.familia_id; -- cascade: dependentes e convites
+    return null;
+  end if;
+  if not exists (select 1 from public.membros m where m.familia_id = old.familia_id and m.papel = 'admin') then
     update public.membros m set papel = 'admin'
-      where m.familia_id = v_familia
-        and m.user_id = (select m2.user_id from public.membros m2 where m2.familia_id = v_familia
+      where m.familia_id = old.familia_id
+        and m.user_id = (select m2.user_id from public.membros m2 where m2.familia_id = old.familia_id
                          order by m2.entrou_em, m2.user_id limit 1);
   end if;
+  -- Dependente sem responsável passa aos admins (depois da promoção acima).
+  insert into public.dependente_responsaveis (dependente_id, user_id)
+    select dep.id, m.user_id
+    from public.dependentes dep
+    join public.membros m on m.familia_id = dep.familia_id and m.papel = 'admin'
+    where dep.familia_id = old.familia_id
+      and not exists (select 1 from public.dependente_responsaveis r where r.dependente_id = dep.id)
+    on conflict do nothing;
+  return null;
 end $$;
+
+revoke execute on function public.membro_saiu() from public, anon, authenticated;
+
+create trigger membros_saida after delete on public.membros
+  for each row execute function public.membro_saiu();
 
 create function public.definir_compartilhamento(p_compartilha boolean) returns void
 language plpgsql security definer set search_path = '' as $$
