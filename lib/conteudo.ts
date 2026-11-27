@@ -26,6 +26,7 @@ type Campo =
 
 const texto = (max: number, obrig = false): Campo => ({ tipo: "texto", obrig, max });
 const nutriente: Campo = { tipo: "numero", min: 0 };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const status: Campo = { tipo: "opcao", opcoes: STATUS };
 
 export const ENTIDADES = {
@@ -36,6 +37,7 @@ export const ENTIDADES = {
     carboidrato_g: { tipo: "numero" }, // pode ser negativo: a TACO calcula por diferença
     fibra_g: nutriente, sodio_mg: nutriente,
     descricao: texto(2000), conservacao: texto(1000), unidade_comercial: texto(100),
+    alergenicos: { tipo: "lista" }, tracos: { tipo: "lista" },
     fonte: texto(20), fonte_ref: texto(40), status,
   },
   receita: {
@@ -57,6 +59,19 @@ export const ENTIDADES = {
   artigo: {
     titulo: texto(200, true), slug: { tipo: "texto", obrig: true, max: 120, formato: /^[a-z0-9]+(-[a-z0-9]+)*$/ },
     resumo: texto(500), corpo: texto(50000), categoria: texto(60), fonte: texto(20), status,
+  },
+  // Referência e substituições (painel administrativo).
+  fonte: { sigla: texto(20, true), nome: texto(300, true), url: texto(500), licenca: texto(500), observacao: texto(2000) },
+  categoria: {
+    tipo: { tipo: "opcao", obrig: true, opcoes: ["alimento", "receita", "exercicio", "midia", "artigo"] },
+    slug: { tipo: "texto", obrig: true, max: 80, formato: /^[a-z0-9]+(-[a-z0-9]+)*$/ },
+    nome: texto(80, true), ordem: { tipo: "inteiro", min: 0 },
+  },
+  grupo: { nome: texto(80, true), ordem: { tipo: "inteiro", min: 0 } },
+  equipamento: { nome: texto(80, true), ordem: { tipo: "inteiro", min: 0 } },
+  substituicao: {
+    alimento_id: { tipo: "texto", obrig: true, max: 36, formato: UUID }, substituto_id: { tipo: "texto", obrig: true, max: 36, formato: UUID },
+    observacao: texto(500), status,
   },
 } satisfies Record<string, Record<string, Campo>>;
 

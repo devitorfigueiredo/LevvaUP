@@ -23,6 +23,9 @@ const casos: [string, boolean, boolean, string | null][] = [
   ["/convite/abc", true, false, null],
   ["/convite/abc", true, true, null],
   ["/convite", false, false, "/entrar"],
+  ["/admin", false, false, "/entrar"],
+  ["/admin/alimentos", true, false, "/completar-perfil"],
+  ["/admin/alimentos", true, true, null],
 ];
 
 describe("destino", () => {
