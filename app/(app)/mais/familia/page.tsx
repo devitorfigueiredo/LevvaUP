@@ -3,7 +3,7 @@ import { hojeEmSaoPaulo, idadeEm } from "@/lib/idade";
 import type { Dependente, Membro } from "@/lib/perfil";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import {
-  AdicionarResponsavel, CancelarConvite, Compartilhamento, FormConvidar, FormCriarFamilia,
+  AdicionarResponsavel, AssumirDependente, CancelarConvite, Compartilhamento, FormConvidar, FormCriarFamilia,
   FormDependente, RemoverMembro, Sair,
 } from "./componentes";
 
@@ -31,20 +31,22 @@ export default async function Page() {
   const eu = membros.find((m) => m.user_id === user.id);
   const admin = eu?.papel === "admin";
   const agora = new Date().toISOString();
-  const [fam, deps, resps, convs] = await Promise.all([
+  const [fam, deps, resps, convs, orfs] = await Promise.all([
     supabase.from("familias").select("nome").maybeSingle(),
     supabase.from("dependentes").select("id, nome, nascimento").order("nome"),
     supabase.from("dependente_responsaveis").select("dependente_id, user_id"),
     admin
       ? supabase.from("convites").select("id, email, papel, expira_em").is("aceito_em", null).gt("expira_em", agora).order("criado_em")
       : Promise.resolve({ data: [], error: null }),
+    admin ? supabase.rpc("dependentes_sem_responsavel") : Promise.resolve({ data: [], error: null }),
   ]);
-  if (fam.error || deps.error || resps.error || convs.error) {
+  if (fam.error || deps.error || resps.error || convs.error || orfs.error) {
     return <main><h1>Família</h1><p className="erro" role="alert">Não foi possível carregar a família. Tente novamente.</p></main>;
   }
   const dependentes = (deps.data ?? []) as Pick<Dependente, "id" | "nome" | "nascimento">[];
   const responsaveis = (resps.data ?? []) as { dependente_id: string; user_id: string }[];
   const convites = (convs.data ?? []) as { id: string; email: string; papel: string; expira_em: string }[];
+  const orfaos = (orfs.data ?? []) as { id: string; nome: string }[];
   const nomeDe = (id: string) => membros.find((m) => m.user_id === id)?.nome ?? "—";
   const hoje = hojeEmSaoPaulo();
 
@@ -99,6 +101,16 @@ export default async function Page() {
         </ul>
         <FormDependente />
       </section>
+
+      {admin && orfaos.length > 0 && (
+        <section aria-labelledby="h-orfaos">
+          <h2 id="h-orfaos">Dependentes sem responsável</h2>
+          <p>O responsável saiu da família. Ninguém vê os dados destes dependentes até um administrador assumir a responsabilidade (fica registrado).</p>
+          <ul>
+            {orfaos.map((o) => <li key={o.id}>{o.nome} <AssumirDependente dependenteId={o.id} nome={o.nome} /></li>)}
+          </ul>
+        </section>
+      )}
 
       <Sair ultimo={membros.length === 1} />
     </main>

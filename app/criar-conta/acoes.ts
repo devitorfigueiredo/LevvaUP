@@ -25,10 +25,10 @@ export async function criarConta(_: Estado, form: FormData): Promise<Estado> {
     return falha("Cadastro indisponível no momento.");
 
   const ip = ipDaRequisicao(await headers());
-  if (!permitir(`cadastro:${ip}`)) return falha("Muitas tentativas. Tente novamente em alguns minutos.");
+  const admin = clienteAdmin();
+  if (!(await permitir(admin, `cadastro:${ip}`, 5, 600))) return falha("Muitas tentativas. Tente novamente em alguns minutos.");
 
   try {
-    const admin = clienteAdmin();
     const supabase = await clienteServidor();
     const { data, error } = await supabase.auth.signUp({
       email: d.email, password: d.senha,

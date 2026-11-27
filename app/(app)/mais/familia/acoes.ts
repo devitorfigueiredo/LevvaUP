@@ -14,6 +14,7 @@ const CONHECIDAS = new Set([
   "Só o administrador da família pode remover membros", "Membro não encontrado",
   "Você não está em uma família", "O nome deve ter de 1 a 120 caracteres", "Data de nascimento inválida",
   "Só um responsável pode adicionar outro", "A pessoa precisa ser da família",
+  "Só o administrador da família pode assumir a responsabilidade", "Dependente não encontrado ou já tem responsável",
 ]);
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -87,6 +88,10 @@ export async function adicionarResponsavel(_: Estado, form: FormData): Promise<E
   const user = txt(form, "user");
   if (!user) return { erros: { geral: "Escolha um membro" } };
   return chamar("adicionar_responsavel", { p_dependente: txt(form, "dependente"), p_user: user });
+}
+
+export async function assumirDependente(_: Estado, form: FormData): Promise<Estado> {
+  return chamar("assumir_dependente", { p_dependente: txt(form, "dependente") });
 }
 
 export async function sairDaFamilia(_: Estado, __: FormData): Promise<Estado> {

@@ -2,7 +2,7 @@
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import type { Estado } from "@/lib/cadastro";
 import {
-  adicionarResponsavel, cancelarConvite, convidar, criarDependente, criarFamilia,
+  adicionarResponsavel, assumirDependente, cancelarConvite, convidar, criarDependente, criarFamilia,
   definirCompartilhamento, removerMembro, sairDaFamilia,
 } from "./acoes";
 
@@ -142,6 +142,11 @@ export function AdicionarResponsavel({ dependenteId, nome, candidatos }: { depen
         </p>
       )} />
   );
+}
+
+export function AssumirDependente({ dependenteId, nome }: { dependenteId: string; nome: string }) {
+  return <Form acao={assumirDependente} botao="Assumir responsabilidade" rotuloAria={`Assumir responsabilidade por ${nome}`} ocupado="Assumindo..." sec
+    filhos={() => <input type="hidden" name="dependente" value={dependenteId} />} />;
 }
 
 export function Sair({ ultimo }: { ultimo: boolean }) {

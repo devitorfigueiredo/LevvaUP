@@ -84,6 +84,26 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: duas contas não enxergam os d
     expect(data).toHaveLength(0);
   });
 
+  it("registrar_tentativa: servidor 5 ok e 6ª recusada; anon e logado não executam nem leem a tabela", async () => {
+    const chave = `teste-${run}`;
+    try {
+      for (let i = 0; i < 5; i++) expect((await admin.rpc("registrar_tentativa", { p_chave: chave, p_max: 5, p_janela_s: 600 })).data).toBe(true);
+      expect((await admin.rpc("registrar_tentativa", { p_chave: chave, p_max: 5, p_janela_s: 600 })).data).toBe(false);
+      const anon = createClient(URL_, ANON, { auth: { persistSession: false } });
+      for (const c of [anon, a]) {
+        expect((await c.rpc("registrar_tentativa", { p_chave: `x-${run}`, p_max: 5, p_janela_s: 600 })).error).not.toBeNull();
+        expect((await c.from("tentativas_acesso").select("*")).error).not.toBeNull();
+      }
+    } finally {
+      await admin.from("tentativas_acesso").delete().in("chave", [chave, `x-${run}`]);
+    }
+  });
+
+  it("helpers das policies não estão no schema public", async () => {
+    for (const [fn, args] of [["minha_familia", {}], ["sou_admin_da", { f: idA }], ["sou_responsavel", { d: idA }]] as const)
+      expect((await a.rpc(fn, args)).error, fn).not.toBeNull();
+  });
+
   it("fotos: A não escreve nem lê na pasta de B, mas escreve na própria", async () => {
     const naB = await a.storage.from("avatars").upload(`${idB}/x.webp`, webp(), { contentType: "image/webp" });
     expect(naB.error).not.toBeNull();
@@ -243,21 +263,40 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: famílias, compartilhamento, d
     expect((await s.d.rpc("membros_da_familia")).data).toHaveLength(0);
   });
 
-  it("dependente órfão passa ao admin quando o único responsável sai", async () => {
+  const orfaos = async (quem: string) => (await s[quem].rpc("dependentes_sem_responsavel")).data;
+  const veDep = async (quem: string, id: string) => (await s[quem].from("dependentes").select("id").eq("id", id)).data?.length;
+
+  it("órfão não passa ao admin: admin vê só o nome até assumir; assumir é auditado; outros não assumem", async () => {
     const r = await s.b.rpc("criar_dependente", { p_nome: "Sobrinho", p_nascimento: "2015-03-10" });
     expect(r.error).toBeNull();
     const depB: string = r.data;
-    expect((await s.a.from("dependentes").select("id").eq("id", depB)).data).toHaveLength(0);
     expect((await s.b.rpc("sair_da_familia")).error).toBeNull();
-    expect((await s.a.from("dependentes").select("id").eq("id", depB)).data).toHaveLength(1);
-    await entrarNaFamilia("b", "a"); // B volta como adulto para o próximo caso
+    expect(await veDep("a", depB)).toBe(0);
+    expect(await orfaos("a")).toEqual([{ id: depB, nome: "Sobrinho" }]); // sem nascimento
+    expect(await orfaos("c")).toEqual([]);
+    expect((await s.c.rpc("assumir_dependente", { p_dependente: depB })).error?.message)
+      .toMatch(/^Dependente não encontrado ou já tem responsável$/);
+    await entrarNaFamilia("b", "a"); // B volta como adulto: não vê órfãos nem assume
+    expect(await orfaos("b")).toEqual([]);
+    expect((await s.b.rpc("assumir_dependente", { p_dependente: depB })).error?.message)
+      .toMatch(/^Só o administrador da família pode assumir a responsabilidade$/);
+    expect(await veDep("b", depB)).toBe(0);
+
+    expect((await s.a.rpc("assumir_dependente", { p_dependente: depB })).error).toBeNull();
+    expect(await veDep("a", depB)).toBe(1);
+    expect(await orfaos("a")).toEqual([]);
+    const aud = await admin.from("audit_events").select("tipo").eq("user_id", ids.a).eq("tipo", "assumiu_dependente");
+    expect(aud.data).toHaveLength(1);
+    expect((await s.a.rpc("assumir_dependente", { p_dependente: depB })).error?.message)
+      .toMatch(/^Dependente não encontrado ou já tem responsável$/);
   });
 
-  it("admin único sai com B na família: B vira admin e herda os dependentes órfãos", async () => {
+  it("admin único sai com B na família: B vira admin, mas os dependentes ficam sem responsável", async () => {
     expect((await s.a.rpc("sair_da_familia")).error).toBeNull();
     expect(await papeis(f1)).toEqual([{ user_id: ids.b, papel: "admin" }]);
-    // Sobrinho (só A era responsável) e Filho (B saiu e perdeu a responsabilidade) ficam com B.
-    expect((await s.b.from("dependentes").select("id").eq("familia_id", f1)).data).toHaveLength(2);
+    // Sobrinho (A assumiu) e Filho (B perdeu a responsabilidade ao sair) ficam órfãos; B só vê os nomes.
+    expect((await s.b.from("dependentes").select("id").eq("familia_id", f1)).data).toHaveLength(0);
+    expect(await orfaos("b")).toHaveLength(2);
   });
 
   it("excluir a conta do admin único promove o outro membro; excluir o último apaga a família", async () => {
@@ -266,7 +305,8 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: famílias, compartilhamento, d
     expect(r.error).toBeNull();
     await apagarConta("c");
     expect(await papeis(f2)).toEqual([{ user_id: ids.e, papel: "admin" }]);
-    expect((await s.e.from("dependentes").select("id").eq("id", r.data)).data).toHaveLength(1);
+    expect(await veDep("e", r.data)).toBe(0);
+    expect(await orfaos("e")).toEqual([{ id: r.data, nome: "Neto" }]);
     await apagarConta("e");
     expect((await admin.from("familias").select("id").eq("id", f2)).data).toHaveLength(0);
     expect((await admin.from("dependentes").select("id").eq("id", r.data)).data).toHaveLength(0);

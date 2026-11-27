@@ -1,17 +1,16 @@
-// shortcut: memória de um processo só (Hostinger), trocar por tabela no Supabase se houver mais de uma instância
-const tentativas = new Map<string, number[]>();
+import { hashToken } from "@/lib/convite";
 
-export const tamanho = () => tentativas.size;
+type ClienteRpc = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 
-export function permitir(chave: string, agora = Date.now(), max = 5, janelaMs = 600_000): boolean {
-  const recentes = (tentativas.get(chave) ?? []).filter((t) => agora - t < janelaMs);
-  if (recentes.length >= max) {
-    tentativas.set(chave, recentes);
-    return false;
+// Limite persistente no banco (tabela tentativas_acesso). A chave vai como SHA-256: IP e e-mail não ficam guardados.
+// Se o banco falhar, permite (o Supabase Auth tem limite próprio) e registra só o código do erro, sem PII.
+export async function permitir(db: ClienteRpc, chave: string, max: number, janelaS: number): Promise<boolean> {
+  try {
+    const { data, error } = await db.rpc("registrar_tentativa", { p_chave: await hashToken(chave), p_max: max, p_janela_s: janelaS });
+    if (error) throw error;
+    return data !== false;
+  } catch (e) {
+    console.error("limite de tentativas indisponível:", (e as { code?: string } | null)?.code ?? "sem código");
+    return true;
   }
-  if (tentativas.size > 5000)
-    for (const [k, v] of tentativas) if (agora - v[v.length - 1] >= janelaMs) tentativas.delete(k);
-  recentes.push(agora);
-  tentativas.set(chave, recentes);
-  return true;
 }
