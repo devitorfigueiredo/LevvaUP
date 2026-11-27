@@ -9,6 +9,8 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`; 0001–0004 aplic
 | `0003_familia.sql` | Família, membros, convites, dependentes, RPCs e RLS |
 | `0004_dependentes_data.sql` | Gatilho: nascimento de dependente não pode ser futuro |
 | `0005_pendencias.sql` | `tentativas_acesso` + `registrar_tentativa`; helpers das policies no schema `privado`; órfão sem repasse automático; `dependentes_sem_responsavel`, `assumir_dependente`; revoke de `rls_auto_enable` para anon |
+| `0006_conteudo.sql` | Banco de conteúdo, papel `conteudo`, `privado.sou_conteudo()`, versões por gatilho, bucket `conteudo`, fontes/categorias/grupos/equipamentos e exemplos Demonstração |
+| `0007_taco.sql` | **Gerada** por `scripts/gerar-sql-taco.py` de `supabase/dados/taco-4ed.json`: 597 alimentos da TACO 4ª ed. em `revisao` |
 
 ## Tabelas
 ### profiles — uma linha por conta (criada por gatilho no cadastro)
@@ -28,7 +30,7 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`; 0001–0004 aplic
 RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário. Membro da mesma família lê a linha **só** se o dono ligou `membros.compartilha_perfil` (policy "família lê perfil compartilhado"); ser admin da família não dá acesso.
 
 ### user_roles
-`user_id`, `papel` ('admin'). RLS: usuário só vê o próprio papel; ninguém grava pelo app. Ser admin não dá acesso a `profiles`.
+`user_id`, `papel` ('admin' | 'conteudo', desde a 0006). RLS: usuário só vê o próprio papel; ninguém grava pelo app. Ser admin não dá acesso a `profiles`. `conteudo` = administrador de conteúdo (separado do admin da família), concedido só por SQL: `insert into public.user_roles (user_id, papel) values ('<uuid>', 'conteudo');`. Não dá acesso a `profiles`, família, dependentes nem convites.
 
 ### audit_events
 `id`, `user_id` (sem FK, sobrevive à exclusão), `tipo` ('cadastro', 'exportacao', 'exclusao', 'assumiu_dependente'), `criado_em`. Só servidor. Sem dados clínicos.
@@ -50,6 +52,34 @@ RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário. Membro
 
 ### tentativas_acesso (0005)
 `chave` (SHA-256 de `cadastro:IP` ou `login:IP:e-mail`; nada em claro), `criado_em`. RLS ligada sem policies; sem grant para anon/authenticated. Só `registrar_tentativa(p_chave, p_max, p_janela_s)` (execute **só `service_role`**) mexe nela: trava a chave (advisory lock), apaga vencidos da chave e linhas com mais de 1 dia, conta e, se abaixo do limite, insere e devolve `true`.
+
+## Conteúdo (0006/0007)
+Fluxo `status`: `rascunho → revisao → publicado → arquivado`. O gatilho `privado.conteudo_status` recusa publicar sem passar por `revisao` (inclusive no insert) e, ao publicar, grava `publicado_em`, `revisado_em` e `revisado_por = auth.uid()`; sempre atualiza `atualizado_em`. `demonstracao = true` nunca pode ficar `publicado` (check).
+
+| Tabela | Colunas principais | Leitura (authenticated) | Escrita |
+|---|---|---|---|
+| fontes | sigla (única), nome, url, licenca | tudo | `conteudo` |
+| categorias | tipo (alimento/receita/exercicio/midia/artigo), slug, nome, ordem; único (tipo, slug) | tudo | `conteudo` |
+| grupos_musculares, equipamentos | nome (único), ordem | tudo | `conteudo` |
+| midias | tipo (imagem/video/animacao), caminho no bucket (único), descricao_alt (obrigatória), origem, licenca, credito, categoria | `publicado` | `conteudo` |
+| alimentos | nome, categoria (obrig.), fonte + fonte_ref (único), estado, preparo, porcao_ref_g (100), energia_kcal, proteina_g, lipidio_g, carboidrato_g, fibra_g, sodio_mg, `outros_nutrientes` jsonb (demais campos da TACO), `tracos` text[], descricao, conservacao, unidade_comercial, alergenicos (null = indisponível), midia | `publicado` | `conteudo` |
+| substituicoes | alimento, substituto (≠), observacao | `publicado` | `conteudo` |
+| receitas | titulo, categoria, descricao, porcoes (1–100), tempo_preparo_min, modo_preparo text[], midia | `publicado` | `conteudo` |
+| receita_itens | receita, alimento, gramas (> 0), medida_caseira, ordem | se a receita for visível | `conteudo` |
+| exercicios | nome, categoria, descricao, posicao_inicial/final, sequencia, orientacoes, erros_comuns, precaucoes (text[]), midia_inicio/fim/animacao/video, revisao_profissional (pendente/revisado) | `publicado` | `conteudo` |
+| exercicio_grupos (principal), exercicio_equipamentos, exercicio_alternativas | ligações | se o exercício (e a alternativa) for visível | `conteudo` |
+| artigos | titulo, slug (único), resumo, corpo, categoria, fonte, midia | `publicado` | `conteudo` |
+| conteudo_versoes | tabela, registro_id, dados (jsonb da linha), autor (null = migração/servidor), criado_em | só `conteudo` | só gatilho |
+
+Tabelas com fluxo têm também `status`, `demonstracao`, `revisado_por`, `revisado_em`, `publicado_em`, `criado_em`, `atualizado_em`. O papel `conteudo` lê tudo (inclusive rascunhos) e grava (policy "conteúdo gerencia" com `privado.sou_conteudo()`); anon não tem grant.
+
+Versões: `privado.registrar_versao()` (security definer) grava um retrato a cada insert/update de fontes, categorias, grupos, equipamentos, mídias, alimentos, substituições, receitas, itens, exercícios e artigos. As ligações de exercício não têm versão própria. A carga da TACO também gera 597 versões (autor null).
+
+Carboidrato sem check `>= 0`: a TACO calcula por diferença e traz 4 valores negativos (Corimba, Tucunaré, capa de contra-filé grelhada, fígado de frango), mantidos como publicados.
+
+Dados iniciais: fontes TACO, TBCA e USDA FDC (só a TACO importada); 19 categorias de alimento; 16 grupos musculares; 12 equipamentos; 10 receitas e 10 exercícios **Demonstração** em rascunho, sem ingredientes, valores ou orientações.
+
+0007 (gerada; `python -I scripts/gerar-sql-taco.py`): categoria por regra explícita — grupo TACO direto; "Carnes e derivados" por palavra-chave (aves → bovinas → suínas e outras; caldos em tablete → temperos; sem regra = erro); "Verduras, hortaliças" → tubérculos (batata, mandioca, inhame, cará, polvilho, puba, pão de queijo), verduras (folhas e ervas) ou legumes; "Miscelâneas" → temperos (sal, shoyu, tempero) ou industrializados. O gerador falha se algum alimento ficar sem categoria; a migração falha se não entrarem os 597. Idempotente (`on conflict (fonte_id, fonte_ref) do nothing`).
 
 ## Funções da família (security definer, `search_path=''`, execute só para `authenticated`)
 - Auxiliares das policies (schema `privado`, fora da API desde a 0005; usage+execute só para `authenticated`): `privado.minha_familia()`, `privado.sou_admin_da(f)`, `privado.sou_responsavel(d)` (responsável **e** membro da família do dependente). Leem `membros` sem RLS, o que evita recursão.
@@ -74,7 +104,9 @@ Gatilho `membro_saiu` (after delete em `membros`, security definer; vale para RP
 - `dependentes` (0004): recusa data de nascimento no futuro, inclusive em edição direta.
 
 ## Storage
+Bucket `conteudo` (0006): público para leitura por URL, 5 MB, webp/jpeg/png/gif/mp4/webm; envio, troca, remoção e listagem só para `privado.sou_conteudo()`.
+
 Bucket `avatars` privado, 2 MB, só `image/webp`. Policy: cada conta lê/grava só a pasta `{auth.uid()}/`. Exibição por link assinado (1 h).
 
 ## Prova de isolamento
-`tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família), a remoção pelo admin, a promoção de admin, os dependentes órfãos que não passam a ninguém (admin vê só o nome, assume e fica auditado), e a família apagada quando o último membro exclui a conta. Roda sozinho quando houver chaves no `.env.local`.
+`tests/rls-conteudo.test.ts` prova que o usuário comum lê só conteúdo publicado e não grava, que o papel `conteudo` grava, gera versões e não lê perfis/família, e que só ele envia ao bucket `conteudo`. `tests/rls.test.ts` cria duas contas e confere que A não lê/altera dados nem fotos de B. Um segundo bloco prova o isolamento entre famílias, o compartilhamento de perfil, dependentes só para responsáveis e as recusas de convite (outro e-mail, expirado, reuso, já em família), a remoção pelo admin, a promoção de admin, os dependentes órfãos que não passam a ninguém (admin vê só o nome, assume e fica auditado), e a família apagada quando o último membro exclui a conta. Roda sozinho quando houver chaves no `.env.local`.
