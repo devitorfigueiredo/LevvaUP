@@ -11,6 +11,7 @@ Supabase (Postgres 17). Migrações em `supabase/migrations/`; 0001–0004 aplic
 | `0005_pendencias.sql` | `tentativas_acesso` + `registrar_tentativa`; helpers das policies no schema `privado`; órfão sem repasse automático; `dependentes_sem_responsavel`, `assumir_dependente`; revoke de `rls_auto_enable` para anon |
 | `0006_conteudo.sql` | Banco de conteúdo, papel `conteudo`, `privado.sou_conteudo()`, versões por gatilho, bucket `conteudo`, fontes/categorias/grupos/equipamentos e exemplos Demonstração |
 | `0007_taco.sql` | **Gerada** por `scripts/gerar-sql-taco.py` de `supabase/dados/taco-4ed.json`: 597 alimentos da TACO 4ª ed. em `revisao` |
+| `0008_editores.sql` | Colunas dos editores (receitas: conservação, congela, custo, substituições, alergênicos; exercícios: nível, fonte) e check `exercicio_publicado_revisado`: exercício só fica `publicado` com `revisao_profissional = 'revisado'` |
 
 ## Tabelas
 ### profiles — uma linha por conta (criada por gatilho no cadastro)

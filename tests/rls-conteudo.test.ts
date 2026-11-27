@@ -18,6 +18,7 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
   const alimentos: string[] = [];
   const arquivos: string[] = [];
   const receitas: string[] = [];
+  const exercicios: string[] = [];
   let rascunho = "", publicado = "", familia = "", dependente = "";
   const png = () => new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" });
 
@@ -70,6 +71,10 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
 
   afterAll(async () => {
     if (arquivos.length) await admin.storage.from("conteudo").remove(arquivos);
+    if (exercicios.length) {
+      await admin.from("exercicios").delete().in("id", exercicios);
+      await admin.from("conteudo_versoes").delete().in("registro_id", exercicios);
+    }
     if (receitas.length) {
       await admin.from("receitas").delete().in("id", receitas); // itens saem em cascata
       await admin.from("conteudo_versoes").delete().in("registro_id", receitas);
@@ -146,6 +151,15 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
     expect(pub.data?.publicado_em).not.toBeNull();
     const demo = (await criarAlimento(c, { status: "revisao", demonstracao: true })).data!.id;
     expect((await c.from("alimentos").update({ status: "publicado" }).eq("id", demo)).error).not.toBeNull();
+  });
+
+  it("exercício só publica com revisão profissional 'revisado' (0008)", async () => {
+    const e = await c.from("exercicios").insert({ nome: `ex ${run}`, status: "revisao" }).select("id").single();
+    expect(e.error).toBeNull();
+    const id = e.data!.id;
+    exercicios.push(id);
+    expect((await c.from("exercicios").update({ status: "publicado" }).eq("id", id)).error).not.toBeNull();
+    expect((await c.from("exercicios").update({ status: "publicado", revisao_profissional: "revisado" }).eq("id", id)).error).toBeNull();
   });
 
   it("conteúdo não lê perfil, família, membros, dependentes nem convites de U; U lê (controle)", async () => {

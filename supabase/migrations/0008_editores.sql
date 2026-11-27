@@ -9,3 +9,7 @@ alter table public.receitas
 alter table public.exercicios
   add column nivel text check (nivel in ('iniciante', 'intermediario', 'avancado')),
   add column fonte_id uuid references public.fontes (id) on delete set null;
+
+-- Exercício só fica publicado com a revisão profissional feita (o painel também checa, mas o banco é a garantia).
+alter table public.exercicios
+  add constraint exercicio_publicado_revisado check (status <> 'publicado' or revisao_profissional = 'revisado');
