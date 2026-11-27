@@ -181,3 +181,31 @@ li { margin-bottom: var(--e2); }
 .lista-links a svg:first-child { color: var(--cor-primaria); }
 .lista-links a .seta { margin-left: auto; color: var(--cor-mudo); }
 .avatar { display: grid; place-items: center; border-radius: 50%; background: var(--cor-primaria); color: var(--cor-sobre-primaria); font: 700 1.5rem var(--fonte-titulo), system-ui, sans-serif; flex: none; }
+
+/* Início (Hoje) */
+.hoje-topo { display: flex; align-items: center; gap: var(--e3); margin-bottom: var(--e4); }
+.hoje-topo h1 { margin: 0; }
+.hoje-topo p { margin: 0; color: var(--cor-mudo); }
+.seletor-perfil { display: flex; flex-wrap: wrap; gap: var(--e2); margin: 0 0 var(--e4); }
+.seletor-perfil button {
+  min-height: var(--toque); padding: 0 var(--e4); border: 1.5px solid var(--cor-campo); border-radius: 999px;
+  background: var(--cor-cartao); color: var(--cor-texto); font: inherit; font-weight: 600; cursor: pointer; margin: 0;
+}
+.seletor-perfil button[aria-pressed="true"] { background: var(--cor-primaria); border-color: var(--cor-primaria); color: var(--cor-sobre-primaria); }
+.hoje-grade { display: grid; gap: var(--e4); }
+.hoje-grade > .card { margin: 0; }
+.card-cab { display: flex; align-items: center; gap: var(--e2); margin-bottom: var(--e1); color: var(--cor-primaria); }
+.card-cab .card-titulo { color: var(--cor-texto); font-size: 1rem; margin: 0; }
+.hoje-grade .card .vazio.card { border: 0; box-shadow: none; background: none; margin: 0; padding: var(--e2) 0 0; justify-items: start; text-align: left; }
+.hoje-grade .vazio svg { display: none; } /* o ícone já está no cabeçalho do cartão */
+.hoje-grade .vazio strong { font-size: 1rem; }
+.atalhos { display: grid; gap: var(--e1); margin: var(--e2) 0 0; padding: 0; list-style: none; }
+.atalhos li { margin: 0; }
+.atalhos a { display: flex; align-items: center; justify-content: space-between; min-height: var(--toque); font-weight: 600; }
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--e1); margin: var(--e2) 0 var(--e3); padding: 0; list-style: none; text-align: center; }
+.semana li { margin: 0; padding: var(--e2) 0; border-radius: var(--raio); display: grid; gap: 2px; font-size: 0.75rem; color: var(--cor-mudo); }
+.semana li strong { font-size: 1rem; color: var(--cor-texto); }
+.semana li[aria-current="date"] { background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
+.semana li[aria-current="date"] strong { color: var(--cor-sobre-primaria); }
+@media (min-width: 720px) { .hoje-grade { grid-template-columns: repeat(2, 1fr); } .hoje-grade .largo { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .hoje-grade { grid-template-columns: repeat(3, 1fr); } }
