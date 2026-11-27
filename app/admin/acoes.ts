@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { bloqueioStatus } from "@/lib/editores";
 import { importarCsv, importarJson, podeMudarStatus, STATUS, type Importacao, type Status } from "@/lib/conteudo";
 import {
   CATEGORIAS_MIDIA, MAX_IMPORTACAO, lerForm, linhasValidas, paraBanco, porSlug, type ConfigPainel,
@@ -55,10 +56,12 @@ export async function mudarStatus(slug: string, id: string, para: string): Promi
   const c = await contexto(slug);
   if (!c || !c.cfg.status || !(STATUS as readonly string[]).includes(para)) return voltar(slug, id, "erro", "Ação inválida.");
   const { cfg, supabase } = c;
-  const r = await supabase.from(cfg.tabela).select("status").eq("id", id).single();
+  const r = await supabase.from(cfg.tabela).select("*").eq("id", id).single();
   if (r.error) return voltar(slug, id, "erro", `Não foi possível ler o item: ${r.error.message}`);
   const de = r.data.status as Status;
   if (!podeMudarStatus(de, para as Status)) return voltar(slug, id, "erro", "Essa mudança de status não é permitida.");
+  const bloqueio = bloqueioStatus(cfg.tabela, de, para as Status, r.data as Record<string, never>);
+  if (bloqueio) return voltar(slug, id, "erro", bloqueio);
   const u = await supabase.from(cfg.tabela).update({ status: para }).eq("id", id).eq("status", de).select("id");
   if (u.error) return voltar(slug, id, "erro", `Não foi possível mudar o status: ${u.error.message}`);
   if (!u.data?.length) return voltar(slug, id, "erro", "O status mudou enquanto você olhava. Recarregue a página.");

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type Status } from "@/lib/conteudo";
-import { ROTULO_STATUS, acoesDeStatus, curto, faltando, porSlug, quem } from "@/lib/painel";
+import { faltando, porSlug } from "@/lib/painel";
 import { clienteServidor } from "@/lib/supabase/servidor";
-import { mudarStatus, restaurarVersao } from "../../acoes";
+import { BlocoFluxo, BlocoVersoes } from "../../blocos";
 import { opcoesFk } from "../../dados";
 import { FormEntidade } from "../../form";
 
@@ -11,7 +11,6 @@ export const metadata = { title: "Editar" };
 
 type SP = Record<string, string | string[] | undefined>;
 const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const dataHora = (s: string | null) => (s ? new Date(s).toLocaleString("pt-BR") : "—");
 
 export default async function Page({ params, searchParams }: { params: Promise<{ entidade: string; id: string }>; searchParams: Promise<SP> }) {
   const { entidade, id } = await params;
@@ -50,23 +49,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {msg && <p role="status">{msg}</p>}
       {erro && <p className="erro" role="alert">{erro}</p>}
 
-      {status && (
-        <section className="cartao" aria-labelledby="fluxo">
-          <h2 id="fluxo">Revisão e publicação</h2>
-          <p>Status: <span className={`admin-selo ${status}`}>{ROTULO_STATUS[status]}</span>{row.demonstracao ? <> <span className="selo-demo">Demonstração</span></> : null}</p>
-          <p className="card-apoio">
-            Revisado por: {quem(row.revisado_por as string | null, user?.id ?? "")} · Revisado em: {dataHora(row.revisado_em as string | null)} · Publicado em: {dataHora(row.publicado_em as string | null)}
-          </p>
-          {status === "publicado" && <p className="admin-aviso">Editar um item publicado o devolve para revisão: ele sai do ar até ser publicado de novo.</p>}
-          <div className="admin-acoes">
-            {acoesDeStatus(status).map((a) => (
-              <form key={a.para} action={mudarStatus.bind(null, cfg.slug, id, a.para)}>
-                <button className={a.perigo ? "botao-perigo" : "botao"}>{a.rotulo}</button>
-              </form>
-            ))}
-          </div>
-        </section>
-      )}
+      {status && <BlocoFluxo cfg={cfg} id={id} row={row} eu={user?.id ?? ""} />}
 
       {falta.length > 0 && <p className="admin-aviso" role="note"><strong>Incompleto:</strong> falta {falta.join(", ")}.</p>}
 
@@ -74,28 +57,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <FormEntidade slug={cfg.slug} id={novo ? null : id} campos={cfg.campos} valores={row} opcoes={opcoes} />
       </section>
 
-      {versoes && (
-        <section className="cartao" aria-labelledby="versoes">
-          <h2 id="versoes">Histórico de versões</h2>
-          {versoes.error ? (
-            <p className="erro" role="alert">Não foi possível carregar as versões: {versoes.error.message}</p>
-          ) : !versoes.data.length ? (
-            <p>Nenhuma versão guardada.</p>
-          ) : (
-            <ul>
-              {versoes.data.map((v) => (
-                <li key={v.id}>
-                  {dataHora(v.criado_em)} · {v.autor === user?.id ? "você" : v.autor ? curto(v.autor) : "sistema"}
-                  <form action={restaurarVersao.bind(null, cfg.slug, id, v.id)} style={{ display: "inline", marginLeft: 12 }}>
-                    <button className="botao-texto">Restaurar esta versão</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="card-apoio">Restaurar altera só os campos editáveis; status e datas de revisão não mudam.</p>
-        </section>
-      )}
+      {versoes && <BlocoVersoes cfg={cfg} id={id} versoes={versoes} eu={user?.id ?? ""} />}
     </main>
   );
 }

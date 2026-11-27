@@ -1,7 +1,7 @@
 import { clienteServidor } from "@/lib/supabase/servidor";
 import type { CampoPainel, ConfigPainel, MapasExportacao, MapasImportacao } from "@/lib/painel";
 
-export type Opcao = { id: string; rotulo: string };
+export type Opcao = { id: string; rotulo: string; url?: string; tipo?: string };
 type Cliente = Awaited<ReturnType<typeof clienteServidor>>;
 
 // Opções de um campo FK (até 2.000 itens, ordenados pelo rótulo).
@@ -12,6 +12,19 @@ export async function opcoesFk(supabase: Cliente, campo: CampoPainel): Promise<O
   const { data, error } = await q;
   if (error || !data) return [];
   return (data as unknown as Record<string, string>[]).map((r) => ({ id: r.id, rotulo: r[f.rotulo] }));
+}
+
+// Mídias da categoria "Exercícios" (com endereço público para a miniatura), de qualquer status: o editor avisa o status.
+export async function opcoesMidia(supabase: Cliente): Promise<Opcao[]> {
+  const cat = await supabase.from("categorias").select("id").eq("tipo", "midia").eq("slug", "exercicios").maybeSingle();
+  if (!cat.data) return [];
+  const { data } = await supabase.from("midias").select("id, tipo, caminho, descricao_alt, status")
+    .eq("categoria_id", cat.data.id).order("descricao_alt").limit(500);
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/conteudo/`;
+  return (data ?? []).map((m) => ({
+    id: m.id, tipo: m.tipo, url: base + m.caminho,
+    rotulo: `${m.descricao_alt}${m.status === "publicado" ? "" : ` (${m.status})`}`,
+  }));
 }
 
 // id → rótulo de cada coluna FK de uma lista de linhas.
@@ -44,4 +57,9 @@ export async function mapasRef(
   }
   for (const r of f.data) { imp.fontes.set(r.sigla, r.id); exp.fontes.set(r.id, r.sigla); }
   return { imp, exp };
+}
+
+// Itens e ligações não passam pelo gatilho da tabela principal: editar um publicado precisa devolvê-lo à revisão aqui.
+export async function devolverParaRevisao(supabase: Cliente, tabela: string, id: string): Promise<void> {
+  await supabase.from(tabela).update({ status: "revisao" }).eq("id", id).eq("status", "publicado");
 }

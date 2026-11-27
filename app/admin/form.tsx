@@ -22,6 +22,24 @@ function Kv({ campo, inicial }: { campo: CampoPainel; inicial: Record<string, nu
   );
 }
 
+function SeletorMidia({ comum, inicial, opcoes, tipos }: { comum: object; inicial: string; opcoes: Opcao[]; tipos: readonly string[] }) {
+  const [sel, setSel] = useState(inicial);
+  const lista = opcoes.filter((o) => o.id === inicial || tipos.includes(o.tipo ?? "") );
+  const atual = lista.find((o) => o.id === sel);
+  return (
+    <>
+      <select {...comum} value={sel} onChange={(e) => setSel(e.target.value)}>
+        <option value="">Nenhuma</option>
+        {lista.map((o) => <option key={o.id} value={o.id}>{o.rotulo}</option>)}
+      </select>
+      {atual?.url && (atual.tipo === "video"
+        ? <video src={atual.url} controls muted style={{ maxWidth: 200, marginTop: 8 }} aria-label={atual.rotulo} />
+        // eslint-disable-next-line @next/next/no-img-element
+        : <img src={atual.url} alt={atual.rotulo} style={{ maxWidth: 200, marginTop: 8, borderRadius: 8 }} />)}
+    </>
+  );
+}
+
 export function FormEntidade({ slug, id, campos, valores, opcoes }: {
   slug: string; id: string | null; campos: CampoPainel[]; valores: Record<string, unknown>; opcoes: Record<string, Opcao[]>;
 }) {
@@ -59,6 +77,7 @@ export function FormEntidade({ slug, id, campos, valores, opcoes }: {
                 {(opcoes[c.col] ?? []).map((o) => <option key={o.id} value={o.id}>{o.rotulo}</option>)}
               </select>
             )}
+            {c.tipo === "midia" && <SeletorMidia comum={comum} inicial={texto} opcoes={opcoes[c.col] ?? []} tipos={c.midiaTipos ?? []} />}
             {c.tipo === "kv" && <Kv campo={c} inicial={(v ?? {}) as Record<string, number>} />}
             {c.nenhum && (
               <p style={{ margin: "8px 0 0" }}>

@@ -11,12 +11,13 @@ export const POR_PAGINA = 25;
 export type CampoPainel = {
   col: string;
   rotulo: string;
-  tipo: "texto" | "area" | "numero" | "inteiro" | "opcao" | "fk" | "linhas" | "kv";
+  tipo: "texto" | "area" | "numero" | "inteiro" | "opcao" | "fk" | "linhas" | "kv" | "midia";
   obrig?: boolean;
   max?: number;
   min?: number;
   opcoes?: readonly (readonly [string, string])[];
   fk?: { tabela: string; rotulo: string; tipoCategoria?: string };
+  midiaTipos?: readonly string[]; // tipo "midia": tipos de mídia aceitos no espaço
   ajuda?: string;
   nenhum?: boolean; // linhas: caixa "nenhum" grava lista vazia (vazio = null = indisponível)
   naoNulo?: boolean; // linhas: vazio grava lista vazia (coluna not null)
@@ -37,7 +38,7 @@ export type ConfigPainel = {
   obrigatorios: string[]; // colunas que faltam => "incompleto"
   tipoCategoria?: string; // tipo em `categorias` usado pelo filtro e pela importação
   criar: boolean;
-  editar: boolean; // receitas e exercícios têm editor próprio (etapa seguinte)
+  editar: boolean;
 };
 
 const t = (col: string, rotulo: string, extra: Partial<CampoPainel> = {}): CampoPainel => ({ col, rotulo, tipo: "texto", ...extra });
@@ -49,6 +50,7 @@ const fk = (col: string, rotulo: string, tabela: string, rotuloCol: string, extr
   return { col, rotulo, tipo: "fk", fk: { tabela, rotulo: rotuloCol, tipoCategoria }, ...resto };
 };
 const catFk = (tipo: string, obrig = false) => fk("categoria_id", "Categoria", "categorias", "nome", { obrig, tipoCategoria: tipo });
+const midia = (col: string, rotulo: string, midiaTipos: string[]): CampoPainel => ({ col, rotulo, tipo: "midia", midiaTipos, fk: { tabela: "midias", rotulo: "descricao_alt" }, ajuda: "Opcional. Só mídias da categoria Exercícios." });
 const fonteFk = fk("fonte_id", "Fonte", "fontes", "sigla");
 
 const base = { criar: true, editar: true, status: true } as const;
@@ -130,14 +132,40 @@ export const PAINEL: ConfigPainel[] = [
     ],
   },
   {
-    ...base, slug: "receitas", tabela: "receitas", entidade: "receita", titulo: "Receitas", tituloUm: "receita", editar: false, criar: false,
+    ...base, slug: "receitas", tabela: "receitas", entidade: "receita", titulo: "Receitas", tituloUm: "receita",
     busca: "titulo", ordemNome: "titulo", tipoCategoria: "receita", colunas: ["titulo", "categoria_id", "status", "atualizado_em"],
-    obrigatorios: ["categoria_id", "descricao", "modo_preparo"], campos: [],
+    obrigatorios: ["categoria_id", "descricao", "modo_preparo"],
+    campos: [
+      t("titulo", "Título", { obrig: true, max: 200 }), catFk("receita"), area("descricao", "Descrição", { max: 2000 }),
+      { col: "porcoes", rotulo: "Rendimento (porções)", tipo: "inteiro", obrig: true, min: 1, max: 100 },
+      { col: "tempo_preparo_min", rotulo: "Tempo de preparo (min)", tipo: "inteiro", min: 0, max: 1440 },
+      { col: "modo_preparo", rotulo: "Modo de preparo", tipo: "linhas", ajuda: "Um passo por linha, na ordem." },
+      area("conservacao", "Conservação", { max: 1000 }),
+      { col: "congela", rotulo: "Pode congelar?", tipo: "opcao", opcoes: [["sim", "Sim"], ["nao", "Não"]] },
+      num("custo_porcao", "Custo por porção (R$)", { min: 0, ajuda: "Vazio = não informado." }),
+      area("substituicoes", "Substituições possíveis", { max: 1000 }),
+      { col: "alergenicos", rotulo: "Alergênicos", tipo: "linhas", nenhum: true, ajuda: "Um por linha. Veja a sugestão calculada dos alimentos abaixo; você pode editar. Vazio = não informado." },
+      fk("midia_id", "Foto", "midias", "descricao_alt"),
+    ],
   },
   {
-    ...base, slug: "exercicios", tabela: "exercicios", entidade: "exercicio", titulo: "Exercícios", tituloUm: "exercício", editar: false, criar: false,
+    ...base, slug: "exercicios", tabela: "exercicios", entidade: "exercicio", titulo: "Exercícios", tituloUm: "exercício",
     busca: "nome", ordemNome: "nome", tipoCategoria: "exercicio", colunas: ["nome", "categoria_id", "status", "atualizado_em"],
-    obrigatorios: ["categoria_id", "descricao", "posicao_inicial", "posicao_final", "sequencia"], campos: [],
+    obrigatorios: ["categoria_id", "descricao", "posicao_inicial", "posicao_final", "sequencia"],
+    campos: [
+      t("nome", "Nome", { obrig: true, max: 200 }), catFk("exercicio"), area("descricao", "Descrição", { max: 2000 }),
+      { col: "nivel", rotulo: "Nível", tipo: "opcao", opcoes: [["iniciante", "Iniciante"], ["intermediario", "Intermediário"], ["avancado", "Avançado"]] },
+      area("posicao_inicial", "Posição inicial", { max: 1000 }), area("posicao_final", "Posição final", { max: 1000 }),
+      { col: "sequencia", rotulo: "Sequência do movimento", tipo: "linhas", ajuda: "Um passo por linha." },
+      { col: "orientacoes", rotulo: "Orientações", tipo: "linhas", ajuda: "Uma por linha." },
+      { col: "erros_comuns", rotulo: "Erros comuns", tipo: "linhas", ajuda: "Um por linha." },
+      { col: "precaucoes", rotulo: "Precauções", tipo: "linhas", ajuda: "Uma por linha." },
+      fonteFk,
+      { col: "revisao_profissional", rotulo: "Revisão profissional", tipo: "opcao", obrig: true,
+        opcoes: [["pendente", "Pendente"], ["revisado", "Revisado por profissional"]], ajuda: "Só publica com “Revisado por profissional”." },
+      midia("midia_inicio_id", "Mídia: posição inicial", ["imagem"]), midia("midia_fim_id", "Mídia: posição final", ["imagem"]),
+      midia("midia_animacao_id", "Mídia: animação (GIF)", ["animacao", "imagem"]), midia("midia_video_id", "Mídia: vídeo curto", ["video"]),
+    ],
   },
 ];
 
