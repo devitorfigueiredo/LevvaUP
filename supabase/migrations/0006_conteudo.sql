@@ -298,7 +298,8 @@ grant select on public.conteudo_versoes to authenticated;
 create policy "conteúdo lê versões" on public.conteudo_versoes for select to authenticated
   using ((select privado.sou_conteudo()));
 
--- 5. Bucket de mídia: leitura pública por URL; envio, troca e remoção só pelo papel `conteudo`.
+-- 5. Bucket de mídia: leitura pública por URL (inclusive de mídia em rascunho: nada sensível pode ir para lá);
+--    envio, troca e remoção só pelo papel `conteudo`.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('conteudo', 'conteudo', true, 5242880,
           array['image/webp', 'image/jpeg', 'image/png', 'image/gif', 'video/mp4', 'video/webm']);
@@ -325,7 +326,8 @@ insert into public.fontes (sigla, nome, url, licenca) values
    'https://fdc.nal.usda.gov/',
    'Domínio público (CC0 1.0). Ainda não importada.');
 
--- 16 categorias do comando + 3 para cobrir a TACO inteira (suínas, açucarados, preparações).
+-- Alimentos: 16 categorias do comando + 3 para cobrir a TACO inteira (suínas, açucarados, preparações).
+-- Receitas e exercícios: 10 categorias cada, nomes do comando.
 insert into public.categorias (tipo, slug, nome, ordem) values
   ('alimento', 'cereais', 'Cereais e derivados', 1),
   ('alimento', 'leguminosas', 'Leguminosas', 2),
@@ -345,7 +347,27 @@ insert into public.categorias (tipo, slug, nome, ordem) values
   ('alimento', 'industrializados', 'Produtos industrializados', 16),
   ('alimento', 'carnes-suinas', 'Carnes suínas e outras', 17),
   ('alimento', 'doces', 'Doces e açucarados', 18),
-  ('alimento', 'preparacoes', 'Preparações', 19);
+  ('alimento', 'preparacoes', 'Preparações', 19),
+  ('receita', 'cafe-da-manha', 'Café da manhã', 1),
+  ('receita', 'almoco', 'Almoço', 2),
+  ('receita', 'jantar', 'Jantar', 3),
+  ('receita', 'lanches', 'Lanches', 4),
+  ('receita', 'sobremesas', 'Sobremesas', 5),
+  ('receita', 'rapidas', 'Receitas rápidas', 6),
+  ('receita', 'economicas', 'Receitas econômicas', 7),
+  ('receita', 'vegetarianas', 'Receitas vegetarianas', 8),
+  ('receita', 'veganas', 'Receitas veganas', 9),
+  ('receita', 'familiares', 'Receitas familiares', 10),
+  ('exercicio', 'musculacao', 'Musculação', 1),
+  ('exercicio', 'halteres', 'Exercícios com halteres', 2),
+  ('exercicio', 'maquinas', 'Exercícios em máquinas', 3),
+  ('exercicio', 'elasticos', 'Exercícios com elásticos', 4),
+  ('exercicio', 'peso-corporal', 'Exercícios com peso corporal', 5),
+  ('exercicio', 'em-casa', 'Treinamento em casa', 6),
+  ('exercicio', 'mobilidade', 'Mobilidade', 7),
+  ('exercicio', 'equilibrio', 'Equilíbrio', 8),
+  ('exercicio', 'alongamentos', 'Alongamentos', 9),
+  ('exercicio', 'baixo-impacto', 'Atividades de baixo impacto', 10);
 
 insert into public.grupos_musculares (nome, ordem) values
   ('Peitoral', 1), ('Dorsais', 2), ('Trapézio', 3), ('Ombros', 4), ('Bíceps', 5), ('Tríceps', 6),
@@ -354,7 +376,8 @@ insert into public.grupos_musculares (nome, ordem) values
 
 insert into public.equipamentos (nome, ordem) values
   ('Peso do corpo', 1), ('Colchonete', 2), ('Cadeira', 3), ('Parede', 4), ('Degrau', 5), ('Halteres', 6),
-  ('Caneleiras', 7), ('Elástico', 8), ('Bola suíça', 9), ('Bastão', 10), ('Kettlebell', 11), ('Barra', 12);
+  ('Caneleiras', 7), ('Elástico', 8), ('Bola suíça', 9), ('Bastão', 10), ('Kettlebell', 11), ('Barra', 12),
+  ('Máquina', 13), ('Polia/cabo', 14);
 
 -- Exemplos de estrutura: Demonstração, rascunho, sem ingredientes, valores nem orientações (nada inventado).
 insert into public.receitas (titulo, porcoes, descricao, demonstracao) values

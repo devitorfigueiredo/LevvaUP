@@ -35,6 +35,7 @@ Dados de saúde são **sensíveis** (LGPD). Segurança e privacidade valem desde
 ## Dados e armazenamento
 - RLS ligada em todas as tabelas. Chave `service` só em código `server-only`.
 - Fotos em bucket privado, pasta por conta (`{uid}/`), link assinado de 1 h; caminho sempre montado a partir do uid.
+- Bucket `conteudo` (mídia das bibliotecas) é público: arquivos legíveis por URL mesmo em rascunho, então nada sensível ou pessoal pode ser enviado para lá; envio só pelo papel `conteudo`.
 - LGPD: exportar dados (JSON) e excluir conta disponíveis em Mais → Minha conta (e na tela de completar perfil). Excluir conta = sair da família, apagar fotos e conta.
 - `audit_events`: guarda só id da conta, tipo e data (cadastro, exportação, exclusão, assumiu_dependente).
 

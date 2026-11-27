@@ -77,7 +77,7 @@ Versões: `privado.registrar_versao()` (security definer) grava um retrato a cad
 
 Carboidrato sem check `>= 0`: a TACO calcula por diferença e traz 4 valores negativos (Corimba, Tucunaré, capa de contra-filé grelhada, fígado de frango), mantidos como publicados.
 
-Dados iniciais: fontes TACO, TBCA e USDA FDC (só a TACO importada); 19 categorias de alimento; 16 grupos musculares; 12 equipamentos; 10 receitas e 10 exercícios **Demonstração** em rascunho, sem ingredientes, valores ou orientações.
+Dados iniciais: fontes TACO, TBCA e USDA FDC (só a TACO importada); 19 categorias de alimento, 10 de receita e 10 de exercício; 16 grupos musculares; 14 equipamentos; 10 receitas e 10 exercícios **Demonstração** em rascunho, sem ingredientes, valores ou orientações.
 
 0007 (gerada; `python -I scripts/gerar-sql-taco.py`): categoria por regra explícita — grupo TACO direto; "Carnes e derivados" por palavra-chave (aves → bovinas → suínas e outras; caldos em tablete → temperos; sem regra = erro); "Verduras, hortaliças" → tubérculos (batata, mandioca, inhame, cará, polvilho, puba, pão de queijo), verduras (folhas e ervas) ou legumes; "Miscelâneas" → temperos (sal, shoyu, tempero) ou industrializados. O gerador falha se algum alimento ficar sem categoria; a migração falha se não entrarem os 597. Idempotente (`on conflict (fonte_id, fonte_ref) do nothing`).
 
@@ -105,6 +105,7 @@ Gatilho `membro_saiu` (after delete em `membros`, security definer; vale para RP
 
 ## Storage
 Bucket `conteudo` (0006): público para leitura por URL, 5 MB, webp/jpeg/png/gif/mp4/webm; envio, troca, remoção e listagem só para `privado.sou_conteudo()`.
+Atenção: os arquivos do bucket `conteudo` são legíveis por URL por qualquer pessoa, **mesmo em rascunho** — nunca enviar nada sensível ou pessoal para lá.
 
 Bucket `avatars` privado, 2 MB, só `image/webp`. Policy: cada conta lê/grava só a pasta `{auth.uid()}/`. Exibição por link assinado (1 h).
 
