@@ -29,6 +29,11 @@ describe("validar", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.erros).toEqual(["energai_kcal: campo desconhecido"]);
   });
+  it("milhar ambíguo (1.234) é recusado com motivo", () => {
+    const r = validar("alimento", { nome: "X", categoria: "frutas", sodio_mg: "1.234" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros).toEqual(["sodio_mg: número ambíguo"]);
+  });
   it("status fora da lista é recusado", () => {
     const r = validar("receita", { titulo: "Sopa", porcoes: "4", status: "aprovado" });
     expect(r.ok).toBe(false);

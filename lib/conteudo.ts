@@ -76,7 +76,7 @@ function converter(c: Campo, v: unknown): [unknown] | string {
   if (c.tipo === "numero" || c.tipo === "inteiro") {
     if (typeof v !== "string" && typeof v !== "number" && v !== null) return "número inválido";
     let n: number | null;
-    try { n = lerNumero(v); } catch { return "número inválido"; }
+    try { n = lerNumero(v); } catch (e) { return (e as Error).message; } // "número inválido" ou "número ambíguo"
     if (n === null) return c.obrig ? "obrigatório" : [null];
     if (c.tipo === "inteiro" && !Number.isInteger(n)) return "deve ser inteiro";
     if (c.min !== undefined && n < c.min) return `deve ser ≥ ${c.min}`;

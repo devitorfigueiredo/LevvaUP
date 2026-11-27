@@ -49,4 +49,12 @@ describe("lerNumero", () => {
     expect(() => lerNumero("1,2,3")).toThrow();
     expect(() => lerNumero("Tr")).toThrow();
   });
+  it("milhar sem decimal (1.234) é ambíguo sem separador decimal configurado", () => {
+    expect(() => lerNumero("1.234")).toThrow(/ambíguo/);
+    expect(() => lerNumero("12.345.678")).toThrow(/ambíguo/);
+    expect(lerNumero("1.234", { decimal: "," })).toBe(1234);
+    expect(lerNumero("1.234", { decimal: "." })).toBe(1.234);
+    expect(lerNumero("1,234.5", { decimal: "." })).toBe(1234.5);
+    expect(lerNumero("1.2345")).toBe(1.2345); // 4 casas: não é milhar
+  });
 });

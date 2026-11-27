@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gerarToken, hashToken } from "@/lib/convite";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -16,7 +17,8 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
   let u: SupabaseClient, c: SupabaseClient;
   const alimentos: string[] = [];
   const arquivos: string[] = [];
-  let rascunho = "", publicado = "";
+  const receitas: string[] = [];
+  let rascunho = "", publicado = "", familia = "", dependente = "";
   const png = () => new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" });
 
   async function entrar(email: string) {
@@ -53,10 +55,25 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
     if (pub.error) throw pub.error;
     u = await entrar(emailU);
     c = await entrar(emailC);
+    // Dados de saúde/família de U, criados pela sessão de U (base dos casos de isolamento).
+    const fam = await u.rpc("criar_familia", { p_nome: `Família ${run}` });
+    if (fam.error) throw fam.error;
+    familia = fam.data;
+    const dep = await u.rpc("criar_dependente", { p_nome: "Dependente", p_nascimento: "2018-05-01" });
+    if (dep.error) throw dep.error;
+    dependente = dep.data;
+    const conv = await u.rpc("criar_convite", {
+      p_email: `cont-x-${run}@example.com`, p_papel: "adulto", p_token_hash: await hashToken(gerarToken()),
+    });
+    if (conv.error) throw conv.error;
   });
 
   afterAll(async () => {
     if (arquivos.length) await admin.storage.from("conteudo").remove(arquivos);
+    if (receitas.length) {
+      await admin.from("receitas").delete().in("id", receitas); // itens saem em cascata
+      await admin.from("conteudo_versoes").delete().in("registro_id", receitas);
+    }
     if (alimentos.length) {
       await admin.from("alimentos").delete().in("id", alimentos);
       await admin.from("conteudo_versoes").delete().in("registro_id", alimentos);
@@ -93,7 +110,10 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
     expect(del.data ?? []).toHaveLength(0);
     const ainda = await admin.from("alimentos").select("nome").eq("id", publicado).single();
     expect(ainda.data?.nome).toBe(`publicado ${run}`);
+    const versoes = await admin.from("conteudo_versoes").select("id").eq("registro_id", publicado);
+    expect(versoes.data?.length).toBeGreaterThan(0); // controle: as versões existem
     expect((await u.from("conteudo_versoes").select("id").eq("registro_id", publicado)).data ?? []).toHaveLength(0);
+    expect((await u.from("conteudo_versoes").select("id").limit(1)).data ?? []).toHaveLength(0);
     expect((await u.from("categorias").insert({ tipo: "alimento", slug: `x-${Date.now()}`, nome: "X" })).error).not.toBeNull();
   });
 
@@ -128,11 +148,62 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
     expect((await c.from("alimentos").update({ status: "publicado" }).eq("id", demo)).error).not.toBeNull();
   });
 
-  it("conteúdo não lê perfis, membros, dependentes nem convites de ninguém", async () => {
-    expect((await c.from("profiles").select("id").eq("id", idU)).data ?? []).toHaveLength(0);
-    expect((await c.from("profiles").select("id").eq("id", idC)).data).toHaveLength(1); // controle: o próprio
-    for (const t of ["membros", "dependentes", "convites", "familias", "dependente_responsaveis"])
-      expect((await c.from(t).select("*")).data ?? [], t).toHaveLength(0);
+  it("conteúdo não lê perfil, família, membros, dependentes nem convites de U; U lê (controle)", async () => {
+    const consultas: [string, (cl: SupabaseClient) => PromiseLike<{ data: unknown[] | null }>][] = [
+      ["profiles", (cl) => cl.from("profiles").select("id").eq("id", idU)],
+      ["familias", (cl) => cl.from("familias").select("id").eq("id", familia)],
+      ["membros", (cl) => cl.from("membros").select("user_id").eq("familia_id", familia)],
+      ["dependentes", (cl) => cl.from("dependentes").select("id").eq("id", dependente)],
+      ["dependente_responsaveis", (cl) => cl.from("dependente_responsaveis").select("user_id").eq("dependente_id", dependente)],
+      ["convites", (cl) => cl.from("convites").select("id").eq("familia_id", familia)],
+    ];
+    for (const [t, q] of consultas) {
+      expect((await q(u)).data?.length ?? 0, `U lê ${t}`).toBeGreaterThan(0);
+      expect((await q(c)).data ?? [], `C lê ${t}`).toHaveLength(0);
+    }
+    expect((await c.from("profiles").select("id").eq("id", idC)).data).toHaveLength(1); // o próprio
+  });
+
+  it("auditoria não se forja: revisado_por/publicado_em ignorados no insert e no update", async () => {
+    const r = await criarAlimento(c, { revisado_por: idU, revisado_em: "2020-01-01T00:00:00Z", publicado_em: "2020-01-01T00:00:00Z" });
+    expect(r.error).toBeNull();
+    const id = r.data!.id;
+    const lido = await c.from("alimentos").select("revisado_por, revisado_em, publicado_em").eq("id", id).single();
+    expect(lido.data).toEqual({ revisado_por: null, revisado_em: null, publicado_em: null });
+    await c.from("alimentos").update({ revisado_por: idU, publicado_em: "2020-01-01T00:00:00Z" }).eq("id", id);
+    const depois = await c.from("alimentos").select("revisado_por, publicado_em").eq("id", id).single();
+    expect(depois.data).toEqual({ revisado_por: null, publicado_em: null });
+    await c.from("alimentos").update({ status: "revisao" }).eq("id", id);
+    const pub = await c.from("alimentos").update({ status: "publicado" }).eq("id", id).select("publicado_em").single();
+    await c.from("alimentos").update({ revisado_por: idU, publicado_em: "2020-01-01T00:00:00Z" }).eq("id", id);
+    const final = await c.from("alimentos").select("status, revisado_por, publicado_em").eq("id", id).single();
+    expect(final.data).toEqual({ status: "publicado", revisado_por: idC, publicado_em: pub.data?.publicado_em });
+  });
+
+  it("editar conteúdo publicado volta para revisão e sai da lista pública; arquivar publicado é permitido", async () => {
+    const id = (await criarAlimento(c, { status: "revisao", energia_kcal: 10 })).data!.id;
+    expect((await c.from("alimentos").update({ status: "publicado" }).eq("id", id)).error).toBeNull();
+    expect((await u.from("alimentos").select("id").eq("id", id)).data).toHaveLength(1);
+    const ed = await c.from("alimentos").update({ energia_kcal: 12 }).eq("id", id).select("status, publicado_em").single();
+    expect(ed.error).toBeNull();
+    expect(ed.data).toEqual({ status: "revisao", publicado_em: null });
+    expect((await u.from("alimentos").select("id").eq("id", id)).data ?? []).toHaveLength(0);
+    expect((await c.from("alimentos").update({ status: "publicado" }).eq("id", id)).error).toBeNull();
+    const arq = await c.from("alimentos").update({ status: "arquivado" }).eq("id", id).select("status").single();
+    expect(arq.data?.status).toBe("arquivado");
+  });
+
+  it("itens de receita só aparecem ao usuário comum depois que a receita é publicada", async () => {
+    const rec = await admin.from("receitas").insert({ titulo: `receita ${run}`, porcoes: 2 }).select("id").single();
+    expect(rec.error).toBeNull();
+    receitas.push(rec.data!.id);
+    const item = await admin.from("receita_itens").insert({ receita_id: rec.data!.id, alimento_id: publicado, gramas: 150 });
+    expect(item.error).toBeNull();
+    expect((await u.from("receita_itens").select("id").eq("receita_id", rec.data!.id)).data ?? []).toHaveLength(0);
+    expect((await c.from("receita_itens").select("id").eq("receita_id", rec.data!.id)).data).toHaveLength(1);
+    await admin.from("receitas").update({ status: "revisao" }).eq("id", rec.data!.id);
+    expect((await admin.from("receitas").update({ status: "publicado" }).eq("id", rec.data!.id)).error).toBeNull();
+    expect((await u.from("receita_itens").select("id").eq("receita_id", rec.data!.id)).data).toHaveLength(1);
   });
 
   it("bucket conteudo: comum e anon não enviam; conteúdo envia", async () => {

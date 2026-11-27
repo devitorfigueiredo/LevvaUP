@@ -41,6 +41,13 @@ describe("nutrientesDe", () => {
     expect(totais.calcio_mg).toBeCloseTo(2 * 122.58, 10);
   });
 
+  it("nutriente sem nenhum valor disponível tem total null (não 0) e fica em parcial", () => {
+    const { totais, parcial } = nutrientesDe([{ gramas: 150, valores100: arroz }]);
+    expect(totais.vitamina_c_mg).toBeNull();
+    expect(parcial).toEqual(["vitamina_c_mg"]);
+    expect(porPorcao(totais, 2).vitamina_c_mg).toBeNull();
+  });
+
   it("lista vazia dá totais vazios; gramas inválidas são recusadas", () => {
     expect(nutrientesDe([])).toEqual({ totais: {}, parcial: [] });
     expect(() => nutrientesDe([{ gramas: -1, valores100: arroz }])).toThrow();
@@ -73,7 +80,7 @@ describe("escalarReceita", () => {
     expect(novos[0].medida).toBe("1 xícara");
     expect(itens[0].gramas).toBe(200); // não muta a entrada
     const total = nutrientesDe(novos).totais.energia_kcal;
-    expect(total).toBeCloseTo(1.5 * nutrientesDe(itens).totais.energia_kcal, 10);
+    expect(total).toBeCloseTo(1.5 * nutrientesDe(itens).totais.energia_kcal!, 10);
   });
   it("recusa porções inválidas", () => {
     expect(() => escalarReceita([], 0, 6)).toThrow();

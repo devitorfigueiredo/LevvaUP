@@ -54,7 +54,7 @@ RLS: dono lê e altera a própria linha. Sem insert/delete pelo usuário. Membro
 `chave` (SHA-256 de `cadastro:IP` ou `login:IP:e-mail`; nada em claro), `criado_em`. RLS ligada sem policies; sem grant para anon/authenticated. Só `registrar_tentativa(p_chave, p_max, p_janela_s)` (execute **só `service_role`**) mexe nela: trava a chave (advisory lock), apaga vencidos da chave e linhas com mais de 1 dia, conta e, se abaixo do limite, insere e devolve `true`.
 
 ## Conteúdo (0006/0007)
-Fluxo `status`: `rascunho → revisao → publicado → arquivado`. O gatilho `privado.conteudo_status` recusa publicar sem passar por `revisao` (inclusive no insert) e, ao publicar, grava `publicado_em`, `revisado_em` e `revisado_por = auth.uid()`; sempre atualiza `atualizado_em`. `demonstracao = true` nunca pode ficar `publicado` (check).
+Fluxo `status`: `rascunho → revisao → publicado → arquivado`. O gatilho `privado.conteudo_status` recusa publicar sem passar por `revisao` (inclusive no insert) e, ao publicar, grava `publicado_em`, `revisado_em` e `revisado_por = auth.uid()`; sempre atualiza `atualizado_em`. As colunas de auditoria (`revisado_por`, `revisado_em`, `publicado_em`, `criado_em`) não se forjam: nascem vazias no insert e voltam ao valor antigo no update (só `revisado_por` pode ir a null, pelo `on delete set null` de auth.users). Editar o conteúdo de um item publicado o devolve a `revisao` e limpa `publicado_em` (sai da lista pública até nova publicação); arquivar um publicado é permitido. `demonstracao = true` nunca pode ficar `publicado` (check).
 
 | Tabela | Colunas principais | Leitura (authenticated) | Escrita |
 |---|---|---|---|

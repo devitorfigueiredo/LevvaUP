@@ -20,7 +20,8 @@ export function paraExibir(valor: number | null, casas = 1): string {
 }
 
 // "1,5" e "1.234,5" (pt-BR) ou "128.2585" (ponto decimal). Vazio = null (indisponível). Inválido lança erro.
-export function lerNumero(v: string | number | null | undefined): number | null {
+// Sem `decimal`, "1.234" (só grupos de milhar) é ambíguo e lança erro: pode ser 1234 ou 1,234.
+export function lerNumero(v: string | number | null | undefined, opcoes: { decimal?: "," | "." } = {}): number | null {
   if (v === null || v === undefined) return null;
   if (typeof v === "number") {
     if (!Number.isFinite(v)) throw new Error("número inválido");
@@ -28,7 +29,9 @@ export function lerNumero(v: string | number | null | undefined): number | null 
   }
   let s = v.trim();
   if (s === "") return null;
-  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  if (!opcoes.decimal && /^-?\d{1,3}(\.\d{3})+$/.test(s)) throw new Error("número ambíguo");
+  const decimal = opcoes.decimal ?? (s.includes(",") ? "," : ".");
+  s = decimal === "," ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error("número inválido");
   return Number(s);
 }

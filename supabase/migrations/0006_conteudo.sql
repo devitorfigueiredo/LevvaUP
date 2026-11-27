@@ -193,21 +193,38 @@ create table public.conteudo_versoes (
 create index conteudo_versoes_registro_idx on public.conteudo_versoes (tabela, registro_id, criado_em desc);
 
 -- 4. Gatilhos.
--- Publicar só a partir de `revisao` (nunca pula a revisão, nem no insert). Ao publicar: registra quando e
--- quem revisou/publicou. Sempre atualiza `atualizado_em`.
+-- Colunas de auditoria (revisado_por/em, publicado_em, criado_em) só o gatilho escreve: no insert nascem
+-- vazias, no update voltam ao valor antigo (exceto revisado_por indo a null: `on delete set null` de auth.users).
+-- Publicar só a partir de `revisao` (nunca pula a revisão, nem no insert); ao publicar registra quem e quando.
+-- Editar o conteúdo de um item publicado o devolve a `revisao` (sai da lista pública até nova publicação).
 create function privado.conteudo_status() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if new.status = 'publicado' then
-    if tg_op = 'INSERT' then
+  if tg_op = 'INSERT' then
+    if new.status = 'publicado' then
       raise exception 'Só conteúdo em revisão pode ser publicado' using errcode = '23514';
-    elsif old.status <> 'publicado' then
+    end if;
+    new.revisado_por := null;
+    new.revisado_em := null;
+    new.publicado_em := null;
+    new.criado_em := now();
+  else
+    new.revisado_em := old.revisado_em;
+    new.publicado_em := old.publicado_em;
+    new.criado_em := old.criado_em;
+    if new.revisado_por is not null then new.revisado_por := old.revisado_por; end if;
+    if new.status = 'publicado' and old.status <> 'publicado' then
       if old.status <> 'revisao' then
         raise exception 'Só conteúdo em revisão pode ser publicado' using errcode = '23514';
       end if;
       new.publicado_em := now();
       new.revisado_em := now();
       new.revisado_por := auth.uid();
+    elsif new.status = 'publicado' and old.status = 'publicado'
+          and (pg_catalog.to_jsonb(new) - 'atualizado_em' - 'revisado_por')
+              <> (pg_catalog.to_jsonb(old) - 'atualizado_em' - 'revisado_por') then
+      new.status := 'revisao';
+      new.publicado_em := null;
     end if;
   end if;
   new.atualizado_em := now();
