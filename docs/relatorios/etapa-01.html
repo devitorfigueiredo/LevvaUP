@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório Etapa 01 — LevvaUp · Vida em Família</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #1c2424; font-size: 10.3pt; line-height: 1.45; }
+  h1 { color: #28634F; font-size: 20pt; margin: 0 0 1mm; }
+  h2 { color: #28634F; font-size: 13pt; border-bottom: 1px solid #cfe0dd; padding-bottom: 1mm; margin: 6mm 0 2mm; break-after: avoid; }
+  .sub { color: #50605e; margin: 0 0 4mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.2pt; }
+  th, td { border: 1px solid #cfe0dd; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #e8f2f0; }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f5f4; padding: 0 1mm; }
+  .caixa { background: #f1f7f6; border-left: 3px solid #28634F; padding: 2mm 3mm; margin: 3mm 0; }
+  .alerta { background: #fff6e6; border-left: 3px solid #c9822b; padding: 2mm 3mm; margin: 3mm 0; }
+  .ok { color: #1f7a4d; font-weight: 600; }
+  .pend { color: #a3631a; font-weight: 600; }
+  ul { margin: 1mm 0 2mm 5mm; padding-left: 3mm; }
+  .telas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; align-items: start; }
+  .telas figure, .larga { margin: 0; break-inside: avoid; }
+  .telas img, .larga img { width: 100%; border: 1px solid #cfe0dd; border-radius: 2mm; }
+  figcaption { font-size: 8.5pt; color: #50605e; text-align: center; margin-top: 1mm; }
+  .logo { height: 16mm; float: right; }
+  .quebra { break-before: page; }
+  .cols { columns: 2; column-gap: 6mm; font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<img class="logo" src="../../public/marca/logo-claro.png" alt="Logo LevvaUp">
+<h1>Relatório — Etapa 01 (E1)</h1>
+<p class="sub">LevvaUp · Vida em Família · Fundação: família, cadastro sem CPF, infraestrutura e segurança · 26/11/2026</p>
+
+<div class="caixa"><b>Resumo.</b> A Etapa 01 está <b>concluída no ambiente de teste</b>:
+<ul>
+  <li>O cadastro não usa mais CPF.</li>
+  <li>Existe estrutura familiar completa: família, administrador, adultos, convites, dependentes e responsáveis.</li>
+  <li>A privacidade de saúde está garantida pelo banco de dados.</li>
+  <li>O código está no GitHub privado.</li>
+  <li>Os <b>testes de segurança rodaram num Supabase real</b>, com contas fictícias: <b>93 de 93 passaram</b>.</li>
+</ul>
+Falta publicar o ambiente de teste na Hostinger. Esse passo depende de criar o Web App, e só depois dele dá para testar os redirecionamentos atrás do proxy e ter um link público. A produção não foi publicada, como pedido.</div>
+
+<h2>1. O que foi desenvolvido</h2>
+<table>
+  <tr><th>Item da auditoria</th><th>O que foi feito</th><th>Situação</th></tr>
+  <tr><td>1. Preservação</td><td>Código, testes, arquitetura e ponto <code>etapa-00</code> preservados. Nada foi reconstruído.</td><td class="ok">feito</td></tr>
+  <tr><td>2. Estrutura familiar</td><td>A conta de acesso, a família e os perfis individuais ficam separados. Há administrador familiar e adultos, cada um com conta própria. O convite é feito por link (copiar ou WhatsApp). Os dependentes não têm login e são geridos pelos responsáveis. Cada adulto escolhe se compartilha o perfil. O uso individual continua possível. O administrador <b>não</b> vê a saúde de outros adultos.</td><td class="ok">feito</td></tr>
+  <tr><td>2. Regras para menores</td><td>Menores são sempre dependentes, nunca têm conta. Só os responsáveis veem os dados deles. Os módulos futuros proíbem metas de emagrecimento, calorias, jejum e suplementos automáticos (ver SECURITY e CONTENT_POLICY).</td><td class="ok">feito</td></tr>
+  <tr><td>2. Compras compartilhadas</td><td>Previsto na arquitetura, ligado à família. Não implementado, como pedido no item 9.</td><td class="ok">previsto</td></tr>
+  <tr><td>3. Cadastro</td><td>O CPF foi retirado de todo lugar: campo, banco, hash, testes e textos. O cadastro pede nome, e-mail, data de nascimento e senha. A identificação interna é única por conta. O Google continua como opção.</td><td class="ok">feito</td></tr>
+  <tr><td>4. Banco e infraestrutura</td><td>A conta atual já usava os 2 projetos grátis. Foi criada a conta nova grátis (vitor.verdini) com o projeto <code>levvaup-teste</code>, em São Paulo, a <b>US$ 0</b>. Prancha OS e Radar não foram tocados. Nada pago foi contratado.</td><td class="ok">feito</td></tr>
+  <tr><td>5. Segurança</td><td>Os 6 testes de isolamento e os testes da família rodaram com contas reais de teste, sem privilégio administrativo (ver seção 4).</td><td class="ok">feito</td></tr>
+  <tr><td>6. GitHub e hospedagem</td><td>Repositório privado <code>devitorfigueiredo/levvaup</code>, com as branches <code>main</code> e <code>fase-1</code> e as tags. O Web App de teste na Hostinger ainda não existe.</td><td class="pend">parcial</td></tr>
+  <tr><td>7. Identidade visual</td><td>LevvaUp como marca e Vida em Família como conceito. Logo com fundo transparente, nas versões clara e escura. Estrutura de tokens com modo claro e escuro. O design atual <b>não</b> é tratado como aprovado.</td><td class="ok">estrutura</td></tr>
+  <tr><td>8. Roadmap e Mindmaster</td><td>Macroetapas <code>E0</code> a <code>E5</code> e módulos <code>M00</code> a <code>M25</code>, com identificadores distintos.</td><td class="ok">feito</td></tr>
+  <tr><td>9. Área de compras</td><td>Registrada no Mindmaster como módulo principal (M09 a M11), com as 13 capacidades futuras.</td><td class="ok">feito</td></tr>
+  <tr><td>10. Documentos</td><td>MINDMASTER, ROADMAP, DATABASE, DESIGN_SYSTEM, CONTENT_POLICY, SECURITY, STATUS, DECISIONS, TESTS, CHANGELOG e ARCHITECTURE.</td><td class="ok">feito</td></tr>
+</table>
+
+<h2>2. Mindmaster (resumo)</h2>
+<table>
+  <tr><th>Macro</th><th>Módulos</th><th>Situação</th></tr>
+  <tr><td>E0 Documentação</td><td>M00</td><td>aprovada com ressalvas</td></tr>
+  <tr><td>E1 Fundação</td><td>M01 Arquitetura e infraestrutura · M02 Identidade visual (só estrutura) · M03 Perfis familiares</td><td>concluída em teste, aguardando aprovação</td></tr>
+  <tr><td>E2 Conteúdo e administração</td><td>M04 Painel · M06 Alimentos · M07 Receitas · M12 Exercícios ilustrados</td><td>não iniciada</td></tr>
+  <tr><td>E3 Planejamento, compras e treino</td><td>M05 Avaliação · M08 Planejamento · M09 Despensa · M10 Lista de compras · M11 Preços e orçamento · M13 Musculação · M14 Esportes · M15 Mobilidade</td><td>não iniciada</td></tr>
+  <tr><td>E4 Bem-estar e acompanhamento</td><td>M16 Sono · M17 Suplementos · M18 Hidratação · M19 Histórico · M20 Calendário · M21 Evolução · M22 Relatórios PDF</td><td>não iniciada</td></tr>
+  <tr><td>E5 IA, segurança e lançamento</td><td>M23 IA opcional · M24 Segurança e backups · M25 Testes finais e publicação</td><td>não iniciada</td></tr>
+</table>
+
+<h2>3. Quem vê o quê (privacidade)</h2>
+<table>
+  <tr><th>Pessoa</th><th>Vê</th><th>Não vê</th></tr>
+  <tr><td>O próprio adulto</td><td>tudo do próprio perfil</td><td>—</td></tr>
+  <tr><td>Membro da família</td><td>nome e papel dos membros; o perfil de quem ligou "compartilhar"</td><td>o perfil privado de outros adultos</td></tr>
+  <tr><td>Administrador familiar</td><td>o mesmo que um membro, mais os convites; pode convidar e remover</td><td><b>a saúde de outros adultos que não compartilharam</b></td></tr>
+  <tr><td>Responsável</td><td>os seus dependentes</td><td>os dependentes de outros responsáveis</td></tr>
+  <tr><td>Outra família</td><td>nada</td><td>tudo</td></tr>
+</table>
+<p>Quando alguém sai da família (por conta própria, removido ou excluindo a conta), o banco reorganiza tudo sozinho:</p>
+<ul>
+  <li>Se a família ficar sem administrador, o membro mais antigo vira administrador.</li>
+  <li>Um dependente que fique sem responsável passa para os administradores.</li>
+  <li>Uma família que fique vazia é apagada junto com os dependentes, e a tela avisa antes.</li>
+</ul>
+
+<h2 class="quebra">4. Testes executados e resultados</h2>
+<p>Ambiente: Supabase <code>levvaup-teste</code>, com as migrações 0001 a 0004 aplicadas sem erro, e o app local ligado a ele. Só contas fictícias (@example.com).</p>
+<table>
+  <tr><th>Teste</th><th>Resultado</th></tr>
+  <tr><td>Suíte automática completa (<code>npx vitest run</code>)</td><td class="ok">93 passaram, 0 pulados</td></tr>
+  <tr><td>Os 6 testes de isolamento entre contas (perfil, alteração, papéis, foto alheia, foto própria)</td><td class="ok">passaram</td></tr>
+  <tr><td>Isolamento entre famílias</td><td class="ok">passou</td></tr>
+  <tr><td>Administrador sem acesso automático à saúde do adulto; compartilhar liga e desliga</td><td class="ok">passou</td></tr>
+  <tr><td>Dependentes visíveis só para os responsáveis</td><td class="ok">passou</td></tr>
+  <tr><td>Convite recusado para outro e-mail, quando expirado, quando reusado e para quem já está em família</td><td class="ok">passou</td></tr>
+  <tr><td>Remoção de membro, promoção de administrador, dependente sem responsável, exclusão do último membro</td><td class="ok">passou</td></tr>
+  <tr><td>Proteção das fotos (pasta privada por conta)</td><td class="ok">passou</td></tr>
+  <tr><td>Avisos de segurança do Supabase</td><td class="ok">0 erros</td></tr>
+  <tr><td>No navegador: entrar, sair, criar família, convidar, aceitar convite, cadastrar dependente</td><td class="ok">ok</td></tr>
+  <tr><td>Exportação dos dados (traz família e dependentes, sem CPF, sem cache)</td><td class="ok">ok</td></tr>
+  <tr><td>Troca de senha (recusa a fraca, aceita a forte)</td><td class="ok">ok</td></tr>
+  <tr><td>Exclusão de conta (aviso de família, confirmação, conta apagada, família preservada)</td><td class="ok">ok</td></tr>
+  <tr><td>Excesso de tentativas de login (11ª bloqueada)</td><td class="ok">ok</td></tr>
+  <tr><td>Recuperação de senha: pedido</td><td class="ok">ok (mensagem genérica)</td></tr>
+  <tr><td>Recuperação de senha: e-mail chegando e link funcionando</td><td class="pend">pendente (SMTP)</td></tr>
+  <tr><td>Redirecionamentos atrás do proxy da Hostinger</td><td class="pend">pendente (Web App)</td></tr>
+  <tr><td>Login com Google</td><td class="pend">pendente (credenciais)</td></tr>
+</table>
+<p style="font-size:9pt">Sobre os 14 avisos do Supabase: 13 são as funções da família que um usuário logado pode chamar. Isso é proposital, porque cada função confere por dentro quem pode fazer o quê. O outro é <code>rls_auto_enable</code>, uma função criada pelo próprio Supabase.</p>
+
+<h2>5. Arquivos criados e modificados</h2>
+<div class="cols">
+<b>Criados:</b> app/(app)/mais/familia/{page, acoes, componentes} · app/convite/[token]/{page, acoes, form} · lib/convite.ts · lib/url.ts · supabase/migrations/0003_familia.sql · 0004_dependentes_data.sql · tests/convite.test.ts · tests/url.test.ts · scripts/contas-teste.mjs · public/marca/logo-claro.(svg|png), logo-escuro.(svg|png) · docs/DESIGN_SYSTEM.md · docs/SECURITY.md · docs/superpowers/specs e plans da Etapa 01 · docs/relatorios/etapa-01.*<br>
+<b>Modificados:</b> middleware.ts · lib/{cadastro, limite, perfil, rotas}.ts · app/criar-conta/{acoes, form} · app/entrar/acoes.ts · app/auth/callback/route.ts · app/sair/route.ts · app/(app)/mais/{page, conta/page} · app/completar-perfil/page.tsx · app/api/exportar/route.ts · app/privacidade/page.tsx · supabase/migrations/0001_fase1.sql · tests/{cadastro, limite, rls, rotas}.test.ts · .env.example · docs/{MINDMASTER, ROADMAP, DATABASE, CONTENT_POLICY, ARCHITECTURE, STATUS, DECISIONS, TESTS, CHANGELOG}.md<br>
+<b>Removidos:</b> lib/cpf.ts · tests/cpf.test.ts
+</div>
+
+<h2>6. Erros, pendências e limitações</h2>
+<div class="alerta"><ul>
+  <li><b>O Web App de teste na Hostinger ainda não existe.</b> Por isso não há link público e não foi possível testar o proxy (redirecionamentos e o IP real usado no limite de tentativas).</li>
+  <li><b>A recuperação de senha completa</b> precisa de SMTP próprio. O e-mail padrão do Supabase só entrega para a equipe do projeto.</li>
+  <li><b>O login com Google</b> precisa das credenciais OAuth do Google Cloud.</li>
+  <li><b>O limite de tentativas fica na memória do servidor.</b> Isso só vale para um servidor único e precisa ir para o banco se o app crescer.</li>
+  <li><b>Projetos grátis do Supabase pausam depois de 7 dias sem uso.</b> O de teste pode precisar ser reativado no painel.</li>
+  <li><b>As chaves do projeto de teste foram copiadas para o <code>.env.local</code></b>, que fica fora do Git. Antes da produção, o projeto de produção terá chaves próprias.</li>
+  <li><b>O design é provisório.</b> No computador, o menu inferior se estica na largura toda, e isso fica para a etapa de identidade visual. As capturas foram feitas em modo de desenvolvimento, e o "N" no canto é o indicador do Next.js.</li>
+  <li><b>Termos e Privacidade</b> não passaram por revisão jurídica, e o contato de privacidade ainda está a definir.</li>
+</ul></div>
+
+<h2>7. Link para testes</h2>
+<p>Ainda não há link público. Ele aparece quando o Web App de teste for criado na Hostinger, no domínio temporário. A produção em levvaup.com.br fica para depois da aprovação.</p>
+
+<h2>8. Custos e dependências externas</h2>
+<table>
+  <tr><th>Serviço</th><th>Uso</th><th>Custo</th></tr>
+  <tr><td>Supabase (conta vitor.verdini, plano Free)</td><td>Banco, login e fotos de teste. A segunda vaga grátis fica para a produção.</td><td>US$ 0</td></tr>
+  <tr><td>Supabase (conta atual)</td><td>Prancha OS e Radar, sem nenhuma alteração</td><td>US$ 0</td></tr>
+  <tr><td>Hostinger Cloud Startup</td><td>Hospedagem e domínio levvaup.com.br</td><td>já pago</td></tr>
+  <tr><td>GitHub (privado)</td><td>Código e deploy automático</td><td>US$ 0</td></tr>
+  <tr><td>Google Cloud (OAuth)</td><td>Entrar com Google</td><td>US$ 0</td></tr>
+  <tr><td>SMTP (opcional)</td><td>E-mails de confirmação e recuperação de senha</td><td>e-mail da Hostinger: já incluso</td></tr>
+</table>
+<p>O app não usa nenhuma IA nem API paga. Dependências do código: Next.js 15, React 19, Supabase JS/SSR, server-only; para testes, Vitest.</p>
+
+<h2>9. Ponto de restauração</h2>
+<p>Tag <b><code>etapa-01</code></b> no branch <code>fase-1</code>, enviada ao GitHub privado. Para voltar a este ponto: <code>git checkout etapa-01</code>. O ponto anterior continua disponível na tag <code>etapa-00</code>.</p>
+
+<h2>10. Sugestões de melhorias</h2>
+<ul>
+  <li><b>Próximo passo:</b> criar o Web App de teste na Hostinger e ligar ao GitHub. Depois disso eu configuro as variáveis, testo o proxy e entrego o link.</li>
+  <li>Criar um e-mail @levvaup.com.br (incluso na Hostinger) e usar como SMTP, para a confirmação e a recuperação de senha chegarem de verdade.</li>
+  <li>Criar as credenciais do Google para liberar o "Entrar com Google".</li>
+  <li>Autorizar a etapa de identidade visual (M02), com paleta alinhada à logo, fonte e menu lateral no computador.</li>
+  <li>Revisão jurídica de Termos e Privacidade antes de abrir para outras famílias.</li>
+  <li>Mover o limite de tentativas para o banco antes de qualquer crescimento.</li>
+</ul>
+
+<h2 class="quebra">11. Capturas de tela (contas fictícias)</h2>
+<div class="telas">
+  <figure><img src="etapa-01/hoje-celular.jpg" alt="Tela Hoje no celular"><figcaption>Hoje: celular</figcaption></figure>
+  <figure><img src="etapa-01/familia-celular.jpg" alt="Tela Família no celular"><figcaption>Família: celular</figcaption></figure>
+  <figure><img src="etapa-01/mais-celular.jpg" alt="Tela Mais no celular"><figcaption>Mais: celular</figcaption></figure>
+</div>
+<figure class="larga" style="margin-top:5mm"><img src="etapa-01/familia-computador.jpg" alt="Tela Família no computador"><figcaption>Família: computador (1280×800)</figcaption></figure>
+
+<p style="margin-top:6mm"><b>Aguardando sua aprovação.</b> As bibliotecas de alimentos, receitas e exercícios não foram iniciadas.</p>
+</body>
+</html>

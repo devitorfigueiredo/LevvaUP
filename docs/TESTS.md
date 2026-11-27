@@ -26,3 +26,28 @@ Evidências de aceite, por fase. Cada teste: data, o que foi verificado, resulta
   - Remover membro (só administrador); sair da família com confirmação; o último membro vê o aviso e, ao sair, família e dependentes somem; sair sendo o único administrador promove outro.
   - Excluir a conta de quem está em família (o gatilho do banco cuida da saída).
   - Exportar dados: o JSON traz `familia` (nome, papel, compartilha_perfil; `null` sem família) e `dependentes` (nome, nascimento).
+
+## Etapa 01 (E1) — testes no Supabase real (projeto levvaup-teste, contas fictícias), 2026-11-26
+Ambiente: Supabase `levvaup-teste` (conta vitor.verdini, São Paulo, grátis), migrações 0001–0004 aplicadas sem erro; app local (`npm run dev`) ligado a esse projeto.
+
+| Teste | Como | Resultado |
+|---|---|---|
+| Suíte automática completa | `npx vitest run` com chaves do projeto de teste | **93 passaram, 0 pulados** |
+| Isolamento entre contas (6 casos) | `tests/rls.test.ts`, sessões anon sem privilégio | passou |
+| Isolamento entre famílias, admin × adultos, compartilhamento liga/desliga, dependentes × responsáveis, convites (outro e-mail, expirado, reuso, já em família), remoção, promoção de admin, dependente órfão, exclusão do último membro | `tests/rls.test.ts` (bloco família) | passou |
+| Avisos de segurança do Supabase | Security Advisor | 0 erros; 14 avisos esperados (RPCs chamáveis por logados, conferem permissão por dentro; `rls_auto_enable` criada pelo próprio Supabase) |
+| Login e sair | navegador, conta Ana | ok; após sair, /hoje → /entrar |
+| Criar família, convidar, link | navegador | ok; link mostrado uma vez; convite pendente listado |
+| Aceitar convite | navegador, conta Bruno (e-mail convidado) | ok; anônimo vê "entre ou crie conta"; Bruno vê só nome/papel dos membros, sem controles de admin e sem o dependente da Ana |
+| Dependente | navegador | "Lia Teste, 8 anos", responsável Ana |
+| Exportação | `/api/exportar` logado | 200, anexo, `no-store`, inclui família e dependentes, sem CPF |
+| Troca de senha | /nova-senha logado | senha fraca recusada com motivos; senha forte salva |
+| Exclusão de conta | /mais/conta, conta Bruno | aviso de família exibido; "excluir" minúsculo recusado; "EXCLUIR" apaga e mostra "Conta excluída."; banco: Bruno removido, família mantida com Ana admin, dependente mantido, auditoria `cadastro/exportacao/exclusao` |
+| Limite de login | 11 tentativas erradas | 10 × "E-mail ou senha incorretos"; 11ª "Muitas tentativas…" |
+| Recuperação de senha (pedido) | /recuperar-senha | mensagem genérica (não revela se o e-mail existe) |
+
+Pendentes:
+- Recuperação de senha ponta a ponta (e-mail chegando e link abrindo /nova-senha): depende de SMTP próprio ou de um e-mail real da equipe.
+- Login com Google: depende das credenciais OAuth.
+- Redirecionamentos e IP real atrás do proxy da Hostinger: depende do Web App de teste.
+- Foto de perfil pelo celular (câmera/HEIC): não testada nesta rodada.
