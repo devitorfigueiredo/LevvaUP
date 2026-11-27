@@ -1,40 +1,52 @@
-# DESIGN_SYSTEM — LevvaUp · Vida em Família
+# Sistema de design LevvaUp (M02)
 
-> **Situação:** estrutura pronta, **visual não aprovado**. A definição visual completa (M02) será feita numa etapa própria. Este documento descreve onde cada decisão vai morar, para que trocar a identidade não exija reescrever telas.
+Marca **LevvaUp**, conceito **Vida em Família**. Tokens em `app/globals.css`; ícones em `components/Icone.tsx`.
 
-## Princípios
-- Mobile-first, responsivo até desktop; áreas de toque ≥ 44px; texto ≥ 16px.
-- Modo claro e escuro automáticos (`prefers-color-scheme`); contraste mínimo WCAG AA.
-- Tom acolhedor, sem culpa: nada de pontuação que culpabilize, cores de alerta só para segurança.
-- Funciona sem imagem carregada (texto alternativo sempre).
+## Paleta
+Verde `#28634F`, verde claro `#A8C5AC`, areia `#F5F1E8`, grafite `#25332F`. Tema escuro derivado (fundo `#121A17`, cartão `#1B2622`, texto `#EEF3EF`, primária `#8CCBA9`).
 
-## Marca (proposta, em avaliação)
-- Nome: **LevvaUp**; conceito: **Vida em Família**.
-- Logo enviada pelo Vitor: coração verde com linha de batimento + "levva**up**" + "VIDA EM FAMÍLIA".
-- Arquivos: `public/marca/logo-claro.(svg|png)` (para fundo claro) e `logo-escuro.(svg|png)` (para fundo escuro), fundo transparente, PNG 1200×500.
-- Cores da logo: verde coração `#28634F`, verde "up" `#5A9D7C`, texto `#1A1C1F` (claro) / `#F1F5F4` (escuro).
-- Limite atual: o SVG usa fonte do sistema (Segoe UI no Windows); em outros aparelhos o desenho das letras muda. Na etapa M02, converter o texto em curvas.
+## Tokens
+- Cores: `--cor-fundo|cartao|texto|mudo|primaria|sobre-primaria|suave|borda|campo|erro|sucesso|aviso|info`.
+- Espaços: `--e1..--e6` = 4, 8, 12, 16, 24, 32 px. Raios: 12 px (`--raio`), 20 px (`--raio-g`). Sombra suave `--sombra`. Toque mínimo 44 px (`--toque`).
+- Tipografia: Manrope (títulos, `--fonte-titulo`) e Inter (texto, `--fonte-texto`) via `next/font` (servidas pelo app). Escala em rem: h1 1,75; h2 1,25; h3 1,0625; corpo 1; apoio 0,875; selo 0,75. A letra escala por `--escala` (100/112/125) na raiz.
+- Tema: `data-tema` em `<html>` (sistema|claro|escuro). Preferências em `localStorage` (`levvaup:tema`, `levvaup:letra`), aplicadas por script inline no `<head>`.
 
-## Tokens (única fonte de verdade: `app/globals.css`)
-| Token | Claro | Escuro | Uso |
-|---|---|---|---|
-| `--cor-fundo` | `#ffffff` | `#101615` | fundo da página |
-| `--cor-texto` | `#1a2322` | `#e8f0ee` | texto |
-| `--cor-primaria` | `#0f4c4a` | `#5fb3a8` | botões, links, item ativo |
-| `--cor-borda` | `#c9d6d4` | `#34413f` | bordas e divisores |
-| `--cor-cartao` | `#f3f7f6` | `#1a2322` | fundo de cartões |
-| `--cor-erro` | `#b00020` | `#ff8a80` | mensagens de erro |
-| `--raio` | 12px | — | cantos |
-| `--toque` | 44px | — | altura mínima de controles |
+## Componentes
+`.card` (`.card-titulo`, `.card-valor`, `.card-apoio`; `.cartao` é sinônimo), `.selo-demo` ("Demonstração"), `EstadoVazio` (ícone + texto), botões `.botao` (primário), `.botao-sec`, `.botao-texto`, `.botao-perigo`, campos `label` + `.campo` + `.erro`, foco visível 3 px, `Navegacao` (barra inferior < 1024 px; lateral a partir de 1024 px), `Publico` (moldura das telas públicas).
 
-Na etapa M02: alinhar a primária às cores da logo, definir escala tipográfica, espaçamentos (4/8/12/16/24/32), sombras, cores de estado (sucesso, aviso) e fonte da marca.
+## Contraste (WCAG 2.x, `node scripts/contraste.mjs`)
 
-## Componentes (classes globais atuais)
-`.botao`, `.botao-sec`, `.cartao`, `.campo`, `.erro`; menu inferior (`app/(app)/MenuInferior.tsx`, 5 itens, ícones SVG, `aria-current`). Telas novas devem usar só tokens e essas classes; nada de cor fixa no componente.
+### Tema claro
+    OK   11.69:1 (mín 4.5) texto / fundo #25332F em #F5F1E8
+    OK   12.97:1 (mín 4.5) texto / cartão #25332F em #FFFDF8
+    OK   5.70:1 (mín 4.5) texto discreto / fundo #53625C em #F5F1E8
+    OK   6.32:1 (mín 4.5) texto discreto / cartão #53625C em #FFFDF8
+    OK   7.03:1 (mín 4.5) botão primário (texto / verde) #FFFFFF em #28634F
+    OK   6.24:1 (mín 4.5) link / fundo #28634F em #F5F1E8
+    OK   6.91:1 (mín 4.5) link / cartão #28634F em #FFFDF8
+    OK   7.06:1 (mín 4.5) texto / item ativo do menu #25332F em #A8C5AC
+    OK   7.46:1 (mín 4.5) erro / cartão #A31D2B em #FFFDF8
+    OK   6.42:1 (mín 4.5) sucesso / cartão #1E6B3A em #FFFDF8
+    OK   7.01:1 (mín 4.5) aviso / cartão #7A4F00 em #FFFDF8
+    OK   7.15:1 (mín 4.5) info / cartão #1F5A8A em #FFFDF8
+    OK   3.48:1 (mín 3) borda de campo / cartão (não texto) #7C8C84 em #FFFDF8
 
-## Telas e larguras de referência
-- Celular: 390×844 (capturas oficiais). Tablet/desktop: conteúdo centralizado com largura máxima legível.
-- Menu inferior no celular; no desktop pode virar menu lateral (decisão da M02).
+### Tema escuro
+    OK   15.77:1 (mín 4.5) texto / fundo #EEF3EF em #121A17
+    OK   13.88:1 (mín 4.5) texto / cartão #EEF3EF em #1B2622
+    OK   8.58:1 (mín 4.5) texto discreto / fundo #A9B8B1 em #121A17
+    OK   7.56:1 (mín 4.5) texto discreto / cartão #A9B8B1 em #1B2622
+    OK   9.90:1 (mín 4.5) botão primário (texto / verde) #0E1512 em #8CCBA9
+    OK   9.47:1 (mín 4.5) link / fundo #8CCBA9 em #121A17
+    OK   8.34:1 (mín 4.5) link / cartão #8CCBA9 em #1B2622
+    OK   8.68:1 (mín 4.5) texto / item ativo do menu #EEF3EF em #2C4A3D
+    OK   7.72:1 (mín 4.5) erro / cartão #FF9AA2 em #1B2622
+    OK   8.68:1 (mín 4.5) sucesso / cartão #7FD39A em #1B2622
+    OK   9.26:1 (mín 4.5) aviso / cartão #F0C070 em #1B2622
+    OK   8.16:1 (mín 4.5) info / cartão #8FC1EB em #1B2622
+    OK   4.46:1 (mín 3) borda de campo / cartão (não texto) #7C8D85 em #1B2622
 
-## Checklist da etapa M02 (futura)
-Paleta final · tipografia · logo em curvas · ícones · ilustrações e fotos licenciadas · estados vazios · tela Hoje desenhada · revisão de acessibilidade · capturas claro/escuro em celular e desktop.
+Mínimo: 4,5:1 para texto; 3:1 para bordas de campos. Todos os pares acima passam.
+
+## Marca
+Nome **LevvaUp**, conceito **Vida em Família**. Logos em `public/marca/logo-claro|escuro.(svg|png)` (fundo transparente), trocados por tema em `components/Logo.tsx`. Limite: o SVG usa fonte do sistema; converter o texto em curvas fica como pendência. Ícones PWA (`public/icone-*.png`): coração branco em quadrado `#28634F` (`scripts/gerar-icones.mjs`).

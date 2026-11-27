@@ -14,7 +14,7 @@ export function BotaoGoogle() {
   }
   return (
     <p>
-      <button type="button" className="botao" onClick={entrar}>Entrar com Google</button>
+      <button type="button" className="botao botao-sec" onClick={entrar}>Entrar com Google</button>
       {erro && <span className="erro" role="alert"> {erro}</span>}
     </p>
   );

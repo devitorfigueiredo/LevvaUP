@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { EstadoVazio } from "@/components/EstadoVazio";
 import { urlDaFoto } from "@/lib/fotoUrl";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
@@ -18,13 +19,13 @@ export default async function Page() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={foto} alt="" width={56} height={56} style={{ borderRadius: "50%", objectFit: "cover" }} />
         ) : (
-          <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--cor-primaria)", color: "var(--cor-fundo)", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 24 }}>
+          <span aria-hidden="true" className="avatar" style={{ width: 56, height: 56 }}>
             {(nome.trim()[0] ?? "?").toUpperCase()}
           </span>
         )}
         <h1 style={{ margin: 0 }}>Olá, {nome.trim().split(/\s+/)[0]}</h1>
       </div>
-      <p className="cartao" style={{ marginTop: 24 }}>Seu plano do dia chega nas próximas fases</p>
+      <div style={{ marginTop: 24 }}><EstadoVazio icone="hoje" titulo="Seu plano do dia chega nas próximas fases" /></div>
     </main>
   );
 }

@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { Publico } from "@/components/Publico";
 import { TERMOS_VERSAO } from "@/lib/perfil";
 
 export const metadata = { title: "Privacidade" };
 
 export default function Page() {
   return (
-    <main style={{ maxWidth: 560, margin: "0 auto", padding: "24px 20px" }}>
-      <Link href="/">Voltar</Link>
+    <Publico largo>
+      <Link href="/" className="publico-voltar">Voltar</Link>
       <p role="note" className="cartao">Texto provisório, em revisão.</p>
       <h1>Privacidade</h1>
       <p>Versão {TERMOS_VERSAO}</p>
@@ -28,6 +29,6 @@ export default function Page() {
       <p>Em Mais, Minha conta, você exporta seus dados e exclui sua conta quando quiser.</p>
       <h2>Contato</h2>
       <p>Contato a definir.</p>
-    </main>
+    </Publico>
   );
 }

@@ -54,7 +54,7 @@ export function FotoPerfil({ uid, nome, urlInicial }: { uid: string; nome: strin
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="Sua foto" width={80} height={80} style={{ borderRadius: "50%", objectFit: "cover" }} />
       ) : (
-        <span aria-hidden="true" style={{ width: 80, height: 80, borderRadius: "50%", background: "var(--cor-primaria)", color: "var(--cor-fundo)", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 32 }}>
+        <span aria-hidden="true" className="avatar" style={{ width: 80, height: 80, fontSize: 32 }}>
           {(nome.trim()[0] ?? "?").toUpperCase()}
         </span>
       )}

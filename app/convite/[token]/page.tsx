@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Publico } from "@/components/Publico";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { hojeEmSaoPaulo } from "@/lib/idade";
 import { perfilCompleto } from "@/lib/perfil";
@@ -16,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
     : { data: null };
   const completo = perfilCompleto(perfil, hojeEmSaoPaulo());
   return (
-    <main>
+    <Publico>
       <h1>Convite para a família</h1>
       {user && !completo ? (
         <>
@@ -25,18 +26,18 @@ export default async function Page({ params }: { params: Promise<{ token: string
         </>
       ) : user ? (
         <>
-          <p>Você foi convidado(a) para entrar em uma família no Vida em Família. O convite só vale para o e-mail que foi convidado.</p>
+          <p>Você foi convidado(a) para entrar em uma família no LevvaUp. O convite só vale para o e-mail que foi convidado.</p>
           <FormAceitar token={token} />
         </>
       ) : (
         <>
           <p>Entre ou crie sua conta com o e-mail convidado e abra este link de novo.</p>
-          <nav style={{ display: "grid", gap: 12 }}>
+          <nav className="acoes-grade">
             <Link href="/entrar" className="botao">Entrar</Link>
             <Link href="/criar-conta" className="botao botao-sec">Criar conta</Link>
           </nav>
         </>
       )}
-    </main>
+    </Publico>
   );
 }

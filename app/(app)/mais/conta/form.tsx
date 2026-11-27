@@ -14,7 +14,7 @@ export function FormExcluir() {
           aria-describedby={e.confirmacao ? "confirmacao-erro" : undefined} />
         {e.confirmacao && <span id="confirmacao-erro" className="erro" role="alert">{e.confirmacao}</span>}
       </p>
-      <button className="botao" disabled={pendente}>{pendente ? "Excluindo..." : "Excluir minha conta"}</button>
+      <button className="botao botao-perigo" disabled={pendente}>{pendente ? "Excluindo..." : "Excluir minha conta"}</button>
     </form>
   );
 }

@@ -1,12 +1,10 @@
-import { MenuInferior } from "./MenuInferior";
+import { Navegacao } from "@/components/Navegacao";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div style={{ maxWidth: 480, margin: "0 auto", padding: "16px 16px calc(88px + env(safe-area-inset-bottom))" }}>
-        {children}
-      </div>
-      <MenuInferior />
-    </>
+    <div className="app">
+      <Navegacao />
+      <div className="conteudo">{children}</div>
+    </div>
   );
 }

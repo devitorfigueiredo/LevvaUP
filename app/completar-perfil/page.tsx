@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Publico } from "@/components/Publico";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { FormCompletarPerfil } from "./form";
 import { FormExcluir } from "../(app)/mais/conta/form";
@@ -18,14 +19,14 @@ export default async function Page() {
       ? "Você é o único membro da família: a família e todos os dependentes cadastrados serão apagados junto."
       : "Você sairá da família. Se for o único administrador, outro membro vira administrador, e os dependentes sob sua responsabilidade passam para os administradores.";
   return (
-    <main style={{ maxWidth: 480, margin: "0 auto", padding: 16 }}>
+    <Publico>
       <h1>Completar perfil</h1>
       <FormCompletarPerfil nome={perfil?.nome ?? ""} />
-      <form action="/sair" method="post"><button className="botao">Sair</button></form>
+      <form action="/sair" method="post"><button className="botao botao-sec">Sair</button></form>
       <h2>Excluir minha conta</h2>
       {aviso && <p role="note"><strong>{aviso}</strong></p>}
       <FormExcluir />
       <p><a href="/api/exportar">Baixar meus dados</a></p>
-    </main>
+    </Publico>
   );
 }

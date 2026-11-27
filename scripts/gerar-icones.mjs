@@ -1,4 +1,4 @@
-// Gera ícones provisórios: quadrado verde com um "V" branco. Uso: node scripts/gerar-icones.mjs
+// Gera ícones provisórios: quadrado verde #28634F com um coração branco. Uso: node scripts/gerar-icones.mjs
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
@@ -21,14 +21,12 @@ const chunk = (t, d) => {
 
 function png(n) {
   const raw = Buffer.alloc((n * 3 + 1) * n);
-  const meio = n / 2, topo = n * 0.25, base = n * 0.75, esp = n * 0.07;
   for (let y = 0; y < n; y++) {
     const o = y * (n * 3 + 1);
     for (let x = 0; x < n; x++) {
-      const t = (y - topo) / (base - topo);
-      const dx = t >= 0 && t <= 1 ? (1 - t) * n * 0.22 : -1; // braços do V
-      const letra = dx >= 0 && Math.abs(Math.abs(x - meio) - dx) < esp;
-      const [r, g, b] = letra ? [255, 255, 255] : [0x0f, 0x4c, 0x4a];
+      const px = ((x - n / 2) / n) * 3.2, py = -((y - n * 0.52) / n) * 3.2;
+      const letra = (px * px + py * py - 1) ** 3 - px * px * py ** 3 < 0; // curva do coração
+      const [r, g, b] = letra ? [255, 255, 255] : [0x28, 0x63, 0x4f];
       raw[o + 1 + x * 3] = r; raw[o + 2 + x * 3] = g; raw[o + 3 + x * 3] = b;
     }
   }

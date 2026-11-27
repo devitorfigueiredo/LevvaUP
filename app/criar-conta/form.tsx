@@ -34,7 +34,7 @@ export function FormCadastro() {
         type: "password", autoComplete: "new-password", value: senha, onChange: (ev) => setSenha(ev.target.value),
         "aria-describedby": e.senha ? "senha-erro senha-regras" : "senha-regras",
       })}
-      <ul id="senha-regras" aria-live="polite">
+      <ul id="senha-regras" aria-live="polite" style={{ listStyle: "none", paddingLeft: 0 }}>
         {REGRAS.map((r) => <li key={r}>{faltam.includes(r) ? "○" : "✓"} {r}</li>)}
       </ul>
       <p>
