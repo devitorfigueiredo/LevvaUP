@@ -34,9 +34,9 @@ def main():
         sys.exit("Não consegui conectar. Nada foi feito.")
     # Idempotente: só registra no histórico do CLI o que já foi aplicado à mão na E1.
     print("Registrando 0001–0004 como já aplicadas...")
-    cli(["migration", "repair", "--status", "applied", *JA_APLICADAS], url)
+    cli(["migration", "repair", "--status", "applied", *JA_APLICADAS, "--yes"], url)
     print("Aplicando as migrações pendentes...")
-    cod, _ = cli(["migration", "up", "--include-all"], url)
+    cod, _ = cli(["migration", "up", "--include-all", "--yes"], url)
     print("\nPronto." if cod == 0 else "\nFalhou: nada da migração que deu erro foi gravado. Me mostre a mensagem acima.")
     input("Enter para fechar.")
 
