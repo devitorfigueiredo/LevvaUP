@@ -244,3 +244,40 @@ li { margin-bottom: var(--e2); }
   .admin-menu .nav-lista { flex-direction: column; margin-top: var(--e4); }
   .admin-conteudo { padding: var(--e6); }
 }
+
+/* Bibliotecas (alimentos, receitas, exercícios) */
+.biblioteca-filtros { display: grid; gap: var(--e2); margin-bottom: var(--e4); }
+.biblioteca-filtros .campo-grupo { margin: 0; }
+.biblioteca-lista { display: grid; gap: var(--e2); margin: 0 0 var(--e4); padding: 0; list-style: none; }
+.biblioteca-lista li { margin: 0; }
+.biblioteca-lista a {
+  display: grid; gap: 2px; min-height: 52px; padding: var(--e3) var(--e4); background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda); border-radius: var(--raio); color: var(--cor-texto); font-weight: 600; text-decoration: none;
+}
+.biblioteca-lista small { color: var(--cor-mudo); font-weight: 400; }
+.paginacao { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); margin-bottom: var(--e4); }
+.foto { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--raio-g); margin-bottom: var(--e4); }
+.foto-pendente {
+  display: flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 120px;
+  background: var(--cor-cartao); border: 1px dashed var(--cor-campo); color: var(--cor-mudo);
+}
+.tabela-nutri { width: 100%; border-collapse: collapse; }
+.tabela-nutri th, .tabela-nutri td { text-align: left; padding: var(--e2) var(--e2); border-bottom: 1px solid var(--cor-borda); vertical-align: top; }
+.tabela-nutri thead th { font-size: 0.875rem; color: var(--cor-mudo); }
+.tabela-nutri td:not(:first-child), .tabela-nutri thead th:not(:first-child) { text-align: right; }
+.selo-parcial { display: inline-block; margin-left: var(--e1); padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--cor-aviso); color: var(--cor-aviso); }
+.aviso-seguranca { border-left: 4px solid var(--cor-aviso); }
+.fonte-linha { margin: 0 0 var(--e1); color: var(--cor-mudo); font-size: 0.875rem; }
+.passos { padding-left: 1.25rem; }
+.stepper { display: flex; align-items: center; gap: var(--e3); margin-bottom: var(--e4); }
+.stepper button { min-width: var(--toque); min-height: var(--toque); border: 2px solid var(--cor-primaria); border-radius: var(--raio); background: transparent; color: var(--cor-primaria); font: inherit; font-weight: 700; font-size: 1.25rem; cursor: pointer; margin: 0; }
+.stepper button:disabled { opacity: 0.5; cursor: not-allowed; }
+.stepper output { min-width: 5ch; text-align: center; font-weight: 700; }
+
+/* Bibliotecas: atalhos e fotos lado a lado */
+.grade-cards { display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: var(--e4); }
+.grade-cards a.card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: var(--e2); min-height: var(--toque); }
+.grade-cards .card-titulo { display: flex; align-items: center; gap: var(--e2); color: var(--cor-texto); font-size: 1rem; }
+.grade-fotos { display: grid; gap: var(--e3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.grade-fotos figure { margin: 0; }
+.grade-fotos figcaption { font-size: 0.875rem; color: var(--cor-mudo); text-align: center; margin-top: var(--e1); }
