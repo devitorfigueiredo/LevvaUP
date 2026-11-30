@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## E2 — Identidade, painel e bibliotecas (2026-11-30)
+- Pendências da E1: limite de tentativas persistente no banco (chave em SHA-256), funções das policies no schema `privado`, dependente órfão sem acesso automático (admin assume por ação explícita, auditada).
+- M02: paleta LevvaUp, Manrope + Inter, modo claro/escuro, letra 100/112/125%, menu lateral no computador e inferior no celular, contraste AA medido.
+- Início: seletor de perfil (eu/dependentes), cartões do dia com estados vazios honestos, calendário da semana.
+- M04: painel `/admin` (papel `conteudo`): fluxo rascunho→revisão→publicado→arquivado, versões, incompletos, busca/filtros, CSV/JSON, mídia (WebP), editores de receitas (nutrição calculada) e exercícios (revisão profissional obrigatória no banco).
+- M06/M07/M12: bibliotecas para o usuário; TACO 4ª ed. importada (597 alimentos, em revisão).
+- Migrações 0005–0008 aplicadas no teste pelo assistente `scripts/aplicar-banco.py` (senha digitada só no terminal).
+
 ## Etapa 01 (E1) — Fundação: família, cadastro sem CPF, segurança (2026-11-26)
 - CPF removido do cadastro, do banco, dos testes e da Privacidade.
 - Limite de tentativas de login; redirecionamentos pela URL do site.

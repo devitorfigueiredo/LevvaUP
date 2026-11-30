@@ -4,6 +4,11 @@ Atualizado em 2026-11-26. Identificadores: macroetapas E0–E5, módulos M00–M
 
 ## E0 — Documentação (M00): **aprovada com ressalvas** (auditoria de 2026-11-25)
 
+## E2 — Identidade, painel e bibliotecas: **concluída no ambiente de teste, aguardando aprovação**
+- Alimentos: 597 cadastrados (TACO), 0 revisados por profissional, 1 publicado só no teste para validar o fluxo.
+- Receitas: 10 exemplos (Demonstração, rascunho, sem ingredientes). Exercícios: 10 exemplos (Demonstração, rascunho, sem orientações). Artigos: 0.
+- Pendentes: Hostinger/proxy, SMTP, Google (por último), fotos (por último).
+
 ## E1 — Fundação (M01, M02 estrutura, M03): **concluída no ambiente de teste, aguardando aprovação**
 | Parte | Situação |
 |---|---|

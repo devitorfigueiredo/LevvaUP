@@ -35,8 +35,8 @@ Conta de acesso (login, 18+)  ──1:0..1──  Família (grupo)
 | Macro | Módulos | Situação |
 |---|---|---|
 | **E0** Documentação | M00 Documentação e Mindmaster | aprovada com ressalvas |
-| **E1** Fundação | M01 Arquitetura e infraestrutura · M02 Identidade visual (só estrutura nesta macro; definição completa em etapa própria) · M03 Perfis familiares | em conclusão |
-| **E2** Conteúdo e administração | M04 Painel administrativo · M06 Biblioteca de alimentos · M07 Biblioteca de receitas · M12 Biblioteca ilustrada de exercícios | não iniciada |
+| **E1** Fundação | M01 Arquitetura e infraestrutura · M02 Identidade visual · M03 Perfis familiares | aprovada parcialmente (M02 concluído na E2) |
+| **E2** Conteúdo e administração | M02 (conclusão) · M04 Painel administrativo · M06 Biblioteca de alimentos · M07 Biblioteca de receitas · M12 Biblioteca ilustrada de exercícios · banco de mídia | concluída em teste, aguardando aprovação |
 | **E3** Planejamento, compras e treino | M05 Avaliação individual · M08 Planejamento alimentar · M09 Geladeira, freezer e despensa · M10 Lista inteligente de compras · M11 Supermercados, preços e orçamento · M13 Musculação · M14 Esportes · M15 Mobilidade e postura | não iniciada |
 | **E4** Bem-estar e acompanhamento | M16 Sono e recuperação · M17 Suplementos · M18 Hidratação e hábitos · M19 Histórico de saúde · M20 Calendário e lembretes · M21 Evolução e gráficos · M22 Relatórios em PDF | não iniciada |
 | **E5** IA, segurança e lançamento | M23 IA opcional · M24 Segurança e backups · M25 Testes finais e publicação | não iniciada |

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório E2 — LevvaUp · Vida em Família</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #25332F; font-size: 10pt; line-height: 1.45; }
+  h1 { color: #28634F; font-size: 19pt; margin: 0 0 1mm; }
+  h2 { color: #28634F; font-size: 12.5pt; border-bottom: 1px solid #A8C5AC; padding-bottom: 1mm; margin: 5mm 0 2mm; break-after: avoid; }
+  .sub { color: #53625C; margin: 0 0 3mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0; }
+  th, td { border: 1px solid #d6e2d8; padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #F5F1E8; } tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #F5F1E8; padding: 0 1mm; }
+  .caixa { background: #F5F1E8; border-left: 3px solid #28634F; padding: 2mm 3mm; }
+  .alerta { background: #fff6e6; border-left: 3px solid #c9822b; padding: 2mm 3mm; }
+  .ok { color: #1E6B3A; font-weight: 600; } .pend { color: #7A4F00; font-weight: 600; }
+  ul { margin: 1mm 0 2mm 5mm; padding-left: 3mm; }
+  .telas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .telas figure, .larga { margin: 0; break-inside: avoid; }
+  .telas img, .larga img { width: 100%; border: 1px solid #d6e2d8; border-radius: 2mm; }
+  figcaption { font-size: 8pt; color: #53625C; text-align: center; }
+  .logo { height: 15mm; float: right; } .quebra { break-before: page; }
+</style>
+</head>
+<body>
+<img class="logo" src="../../public/marca/logo-claro.png" alt="LevvaUp">
+<h1>Relatório — Macroetapa E2</h1>
+<p class="sub">LevvaUp · Vida em Família · Identidade visual, administração e biblioteca de conhecimento · 30/11/2026</p>
+
+<div class="caixa"><b>Resumo.</b> A E2 está <b>concluída no ambiente de teste</b>:
+<ul>
+  <li>As pendências de segurança da E1 foram resolvidas.</li>
+  <li>A identidade visual definitiva (M02) está aplicada.</li>
+  <li>A tela inicial tem seletor de perfil.</li>
+  <li>O painel administrativo de conteúdo (M04) está pronto.</li>
+  <li>As bibliotecas de alimentos, receitas e exercícios (M06, M07, M12) e o banco de mídia estão no ar no teste.</li>
+</ul>
+<b>188 testes automáticos passaram contra o Supabase real (0 pulados).</b> Nenhum valor nutricional foi inventado: os 597 alimentos vêm da TACO 4ª ed. e aguardam revisão humana. Fotos e login com Google ficam para o fim, por decisão do Vitor.</div>
+
+<h2>1. Quantidade real de conteúdo</h2>
+<table>
+  <tr><th>Biblioteca</th><th>Cadastrados</th><th>Revisados por profissional</th><th>Publicados</th><th>Observação</th></tr>
+  <tr><td>Alimentos</td><td>597</td><td>0</td><td>1*</td><td>TACO 4ª ed. completa. Os campos que a TACO não traz (descrição, conservação, unidade, alergênicos, foto) aparecem em "incompletos".</td></tr>
+  <tr><td>Receitas</td><td>10</td><td>0</td><td>0</td><td>Exemplos marcados como <i>Demonstração</i>, sem ingredientes. A estrutura comporta mais de 50 receitas.</td></tr>
+  <tr><td>Exercícios</td><td>10</td><td>0</td><td>0</td><td>Exemplos marcados como <i>Demonstração</i>, sem orientações. O banco impede publicar sem revisão profissional.</td></tr>
+  <tr><td>Artigos</td><td>0</td><td>0</td><td>0</td><td>Só a estrutura.</td></tr>
+  <tr><td>Referências</td><td colspan="4">19 categorias de alimento, 10 de receita, 10 de exercício, 16 grupos musculares, 14 equipamentos, 3 fontes (TACO, TBCA, USDA).</td></tr>
+</table>
+<p style="font-size:8.5pt">* "Arroz, tipo 1, cozido" foi publicado só no ambiente de teste, para validar o fluxo painel → biblioteca. Ele ainda precisa de revisão profissional antes de ir para a produção.</p>
+
+<h2>2. Pendências da E1</h2>
+<table>
+  <tr><th>Item</th><th>Situação</th></tr>
+  <tr><td>Limite persistente de tentativas</td><td class="ok">Feito. Fica guardado no banco, com a chave em SHA-256 (o IP e o e-mail não ficam salvos). Cadastro: 5 tentativas a cada 10 min. Login: 10 a cada 10 min.</td></tr>
+  <tr><td>Revisão dos 14 avisos do Supabase</td><td class="ok">Feito. As funções internas foram para o schema <code>privado</code>, fora da API. O <code>rls_auto_enable</code> foi revogado de anon. As funções que continuam acessíveis são as da família, que conferem as permissões por dentro.</td></tr>
+  <tr><td>Dependente sem responsável</td><td class="ok">Feito. Ninguém recebe acesso automático. O administrador vê só o nome e precisa "assumir" a responsabilidade com uma ação explícita, que fica registrada na auditoria.</td></tr>
+  <tr><td>Ambiente de teste na Hostinger e redirecionamentos atrás do proxy</td><td class="pend">Pendente: depende do Web App de teste.</td></tr>
+  <tr><td>SMTP e recuperação de senha completa</td><td class="pend">Pendente: depende do e-mail @levvaup na Hostinger.</td></tr>
+  <tr><td>Login com Google</td><td class="pend">Fica para o fim, por decisão do Vitor.</td></tr>
+  <tr><td>Integração com GitHub</td><td class="ok">Feito: repositório privado, com tags por etapa.</td></tr>
+</table>
+
+<h2>3. O que foi desenvolvido</h2>
+<ul>
+  <li><b>M02 Identidade:</b> paleta #28634F, #A8C5AC, #F5F1E8 e #25332F; fontes Manrope e Inter (servidas pelo próprio app); modo claro e escuro; letra em 100, 112 ou 125%; 26 ícones próprios; cards com hierarquia; menu lateral no computador e menu inferior no celular. O contraste AA foi medido e todos os pares passam.</li>
+  <li><b>Início:</b> seletor de perfil (eu ou meus dependentes), plano do dia, refeições, atividades, hidratação, hábitos, compras, atalhos das bibliotecas, calendário da semana e evolução. Os cartões sem dados mostram um estado vazio dizendo em que etapa chegam, sem números fictícios.</li>
+  <li><b>M04 Painel (<code>/admin</code>, papel <code>conteudo</code>, separado do administrador familiar e sem acesso a dados de saúde):</b>
+    <ul>
+      <li>Cadastro de alimentos, categorias, fontes, grupos musculares, equipamentos, artigos, substituições e mídia.</li>
+      <li>Fluxo rascunho → revisão → publicado → arquivado. Editar algo publicado faz voltar para revisão. Quem revisou e quando ficam registrados pelo banco e não podem ser forjados.</li>
+      <li>Histórico de versões com restauração, lista de incompletos, busca e filtros, e importação e exportação em CSV e JSON com relatório das linhas recusadas.</li>
+    </ul>
+  </li>
+  <li><b>Editores:</b> receitas com ingredientes da biblioteca e nutrição calculada (marcada como "parcial" quando falta algum valor) e alergênicos sugeridos. Exercícios com posição inicial e final, sequência, grupos musculares, equipamentos, alternativas e espaços opcionais para GIF e vídeo.</li>
+  <li><b>Bibliotecas do usuário:</b> ficha do alimento por 100 g e por porção, com a fonte e o número na TACO; receita com ajuste de porções no próprio navegador; exercícios com aviso de segurança fixo. O usuário só vê o que está publicado.</li>
+  <li><b>Banco de mídia:</b> as imagens são convertidas para WebP no navegador e cada uma tem texto alternativo, origem, licença, crédito, categoria (8) e status de revisão. As fotos em si ficam para o fim.</li>
+  <li><b>Sem IA:</b> buscas, filtros, cálculos e o painel funcionam sem inteligência artificial e sem API paga.</li>
+</ul>
+
+<h2>4. Testes e resultados</h2>
+<table>
+  <tr><th>Teste</th><th>Resultado</th></tr>
+  <tr><td>Suíte completa (unidade, regressão e segurança no Supabase real)</td><td class="ok">188 de 188 passaram</td></tr>
+  <tr><td>Permissões: o usuário comum só lê o que está publicado e não grava; o administrador de conteúdo não lê perfil, família, dependente nem convite</td><td class="ok">passou</td></tr>
+  <tr><td>Cálculos nutricionais (valores reais da TACO), valores indisponíveis, conversão de unidades e ajuste de porções</td><td class="ok">passou</td></tr>
+  <tr><td>Importação e exportação em CSV e JSON (acentos, aspas, vírgula decimal, número ambíguo como 1.234)</td><td class="ok">passou</td></tr>
+  <tr><td>Proteção de imagens (só o administrador de conteúdo envia arquivos)</td><td class="ok">passou</td></tr>
+  <tr><td>Navegador: painel com dados reais, publicação e ficha na biblioteca</td><td class="ok">ok</td></tr>
+  <tr><td>Responsividade e modo claro e escuro (capturas de 390 e 1280 px)</td><td class="ok">ok</td></tr>
+</table>
+
+<h2>5. Migrações do banco</h2>
+<table>
+  <tr><th>Arquivo</th><th>Conteúdo</th></tr>
+  <tr><td><code>0005_pendencias.sql</code></td><td>Limite persistente, schema <code>privado</code> e dependente sem responsável.</td></tr>
+  <tr><td><code>0006_conteudo.sql</code></td><td>Tabelas de conteúdo, regras de acesso (RLS), versões, fluxo de status, bucket de mídia e dados de referência.</td></tr>
+  <tr><td><code>0007_taco.sql</code></td><td>597 alimentos da TACO, gerados por <code>scripts/gerar-sql-taco.py</code> a partir da planilha oficial.</td></tr>
+  <tr><td><code>0008_editores.sql</code></td><td>Campos novos de receitas e exercícios, e a regra que exige revisão profissional para publicar exercício.</td></tr>
+</table>
+<p>As migrações foram aplicadas no teste por <code>scripts/aplicar-banco.py</code>. A senha é digitada só no terminal, e nada fica gravado.</p>
+
+<h2>6. Fontes utilizadas</h2>
+<p>TACO, Tabela Brasileira de Composição de Alimentos, 4ª edição revisada e ampliada (NEPA/UNICAMP, 2011), planilha oficial em nepa.unicamp.br, de uso livre com citação. A TBCA e o USDA FoodData Central estão cadastrados como fontes, mas ainda não foram importados.</p>
+
+<h2>7. Custos e dependências</h2>
+<p>Supabase grátis (conta vitor.verdini, projeto de teste) · Hostinger (já paga) · GitHub privado (grátis). Não há API paga nem IA. Novas dependências npm: <b>nenhuma</b>.</p>
+
+<h2>8. Pendências e limitações</h2>
+<div class="alerta"><ul>
+  <li><b>Sem link público de teste.</b> Falta criar o Web App na Hostinger, conectado ao GitHub. A validação do proxy depende dele.</li>
+  <li><b>SMTP e recuperação de senha</b> dependem de criar o e-mail @levvaup na Hostinger.</li>
+  <li><b>Fotos e login com Google</b> ficam por último, por decisão do Vitor.</li>
+  <li><b>Revisão profissional:</b> nenhum alimento, receita ou exercício foi revisado por nutricionista ou educador físico.</li>
+  <li><b>Receitas e exercícios</b> só têm estrutura e exemplos. Nenhum conteúdo foi inventado.</li>
+  <li><b>Mídia em rascunho</b> fica acessível por link: não se deve enviar nada pessoal para lá.</li>
+  <li><b>A TACO tem 4 carboidratos negativos</b>, porque calcula esse valor por diferença. Eles foram mantidos como estão publicados na tabela.</li>
+</ul></div>
+
+<h2>9. Ponto de restauração</h2>
+<p>Tag <b><code>etapa-02</code></b> no GitHub privado. As tags <code>etapa-00</code> e <code>etapa-01</code> continuam disponíveis.</p>
+
+<h2 class="quebra">10. Capturas (contas fictícias)</h2>
+<div class="telas">
+  <figure><img src="etapa-02/inicio-390-claro.png" alt=""><figcaption>Entrada, celular claro</figcaption></figure>
+  <figure><img src="etapa-02/inicio-390-escuro.png" alt=""><figcaption>Entrada, celular escuro</figcaption></figure>
+  <figure><img src="etapa-02/biblioteca-alimento-390.jpg" alt=""><figcaption>Ficha do alimento (TACO), celular</figcaption></figure>
+</div>
+<figure class="larga" style="margin-top:3mm"><img src="etapa-02/hoje-1280-claro.png" alt=""><figcaption>Início, computador: seletor de perfil e cartões do dia</figcaption></figure>
+<figure class="larga" style="margin-top:3mm"><img src="etapa-02/admin-alimentos-1280.jpg" alt=""><figcaption>Painel administrativo: alimentos da TACO em revisão, com os campos que faltam</figcaption></figure>
+<p style="margin-top:4mm"><b>Aguardando autorização para a E3.</b></p>
+</body>
+</html>

@@ -51,3 +51,17 @@ Pendentes:
 - Login com Google: depende das credenciais OAuth.
 - Redirecionamentos e IP real atrás do proxy da Hostinger: depende do Web App de teste.
 - Foto de perfil pelo celular (câmera/HEIC): não testada nesta rodada.
+
+## E2 — 2026-11-30 (Supabase de teste, contas fictícias)
+| Teste | Resultado |
+|---|---|
+| Suíte completa (`npx vitest run`) após aplicar 0005–0008 | **188 passaram, 0 pulados** |
+| Limite persistente (5 ok / 6ª recusada; anon e logado sem acesso à função) | passou |
+| Dependente órfão: admin vê só o nome, não lê dados até assumir; assumir auditado | passou |
+| Conteúdo: usuário lê só publicado e não grava; `conteudo` grava e não lê perfil/família/dependente/convite (com controle positivo) | passou |
+| Auditoria de revisão não forjável; editar publicado volta à revisão; itens de receita ocultos até publicar; versões só para `conteudo` | passou |
+| Exercício não publica sem revisão profissional (check no banco) | passou |
+| Cálculos: nutrição com valores TACO reais, parcial com indisponível, escala de porções, conversões, CSV/JSON | passou |
+| Navegador: painel /admin com dados reais (busca, incompletos), publicar 1 alimento de teste, ficha na biblioteca (celular) | ok |
+| Contraste AA (claro e escuro) | todos os pares passam (DESIGN_SYSTEM.md) |
+Pendentes: Hostinger (link de teste) e proxy, SMTP e recuperação de senha completa, login com Google, fotos (decisão: por último).
