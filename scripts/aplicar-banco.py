@@ -32,10 +32,9 @@ def main():
             sys.exit("Senha incorreta. Nada foi feito.")
     if not url:
         sys.exit("Não consegui conectar. Nada foi feito.")
-    cod, saida = cli(["migration", "list"], url, mostrar=False)
-    if "0001" in saida and "|" in saida and not any(f"{v} | {v}" in saida.replace(" ", " ") for v in JA_APLICADAS):
-        print("Marcando 0001–0004 como já aplicadas (foram aplicadas à mão na E1)...")
-        cli(["migration", "repair", "--status", "applied", *JA_APLICADAS], url)
+    # Idempotente: só registra no histórico do CLI o que já foi aplicado à mão na E1.
+    print("Registrando 0001–0004 como já aplicadas...")
+    cli(["migration", "repair", "--status", "applied", *JA_APLICADAS], url)
     print("Aplicando as migrações pendentes...")
     cod, _ = cli(["migration", "up", "--include-all"], url)
     print("\nPronto." if cod == 0 else "\nFalhou: nada da migração que deu erro foi gravado. Me mostre a mensagem acima.")
