@@ -47,9 +47,8 @@ Ambiente: Supabase `levvaup-teste` (conta vitor.verdini, São Paulo, grátis), m
 | Recuperação de senha (pedido) | /recuperar-senha | mensagem genérica (não revela se o e-mail existe) |
 
 Pendentes:
-- Recuperação de senha ponta a ponta (e-mail chegando e link abrindo /nova-senha): depende de SMTP próprio ou de um e-mail real da equipe.
 - Login com Google: depende das credenciais OAuth.
-- Redirecionamentos e IP real atrás do proxy da Hostinger: depende do Web App de teste.
+- IP real atrás do proxy da Hostinger (limitador): não verificado.
 - Foto de perfil pelo celular (câmera/HEIC): não testada nesta rodada.
 
 ## E2 — 2026-11-30 (Supabase de teste, contas fictícias)
@@ -64,4 +63,14 @@ Pendentes:
 | Cálculos: nutrição com valores TACO reais, parcial com indisponível, escala de porções, conversões, CSV/JSON | passou |
 | Navegador: painel /admin com dados reais (busca, incompletos), publicar 1 alimento de teste, ficha na biblioteca (celular) | ok |
 | Contraste AA (claro e escuro) | todos os pares passam (DESIGN_SYSTEM.md) |
-Pendentes: Hostinger (link de teste) e proxy, SMTP e recuperação de senha completa, login com Google, fotos (decisão: por último).
+Pendentes: IP real atrás do proxy, login com Google, fotos (decisão: por último).
+
+## Pós-E2 — 2026-11-30 (site de teste https://teste.levvaup.com.br, contas fictícias)
+| Teste | Resultado |
+|---|---|
+| Páginas públicas 200; áreas privadas redirecionam para `https://teste.levvaup.com.br/entrar` (host certo atrás do proxy); `?proximo=//evil.com` bloqueado; `Cache-Control: no-store` | ok |
+| Login da conta fictícia Ana; biblioteca mostra o alimento publicado; `/api/exportar` 200 (chave de serviço ok) | ok |
+| SMTP próprio: pedido em /recuperar-senha para a conta fictícia "SMTP Teste" (nao-responda@levvaup.com.br) → e-mail chegou na caixa | ok |
+| Link do e-mail aberto em **outro navegador** (fluxo PKCE do /auth/callback) | **falhou** (caía em /entrar) → corrigido com `/auth/confirmar` (token_hash) e modelos de e-mail novos |
+| `/auth/confirmar` com token inválido → /recuperar-senha; token real → /nova-senha com sessão; senha fraca recusada; senha forte salva → /hoje; mesmo link de novo → recusado | ok |
+| Suíte `npx vitest run` | 188 passaram (teste da TACO ajustado: 597 = em revisão + 1 publicado de propósito no teste) |

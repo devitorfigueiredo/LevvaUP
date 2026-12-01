@@ -92,15 +92,18 @@ describe.skipIf(!SERVICE || !URL_ || !ANON)("RLS: banco de conteúdo e papel `co
     expect(taco.error).toBeNull();
     const total = await admin.from("alimentos").select("id", { count: "exact", head: true }).eq("fonte_id", taco.data!.id);
     expect(total.count).toBe(597);
+    // no teste, 1 alimento foi publicado de propósito para validar o fluxo; nenhum em rascunho/arquivado
     const revisao = await admin.from("alimentos").select("id", { count: "exact", head: true })
-      .eq("fonte_id", taco.data!.id).eq("status", "revisao");
+      .eq("fonte_id", taco.data!.id).in("status", ["revisao", "publicado"]);
     expect(revisao.count).toBe(597);
     const arroz = await admin.from("alimentos").select("energia_kcal, tracos, outros_nutrientes")
       .eq("fonte_id", taco.data!.id).eq("fonte_ref", "3").single();
     expect(Number(arroz.data?.energia_kcal)).toBe(128.2585);
     expect(arroz.data?.outros_nutrientes.vitamina_c_mg).toBeNull();
     const visto = await u.from("alimentos").select("id", { count: "exact", head: true }).eq("fonte_id", taco.data!.id);
-    expect(visto.count).toBe(0);
+    const publicados = await admin.from("alimentos").select("id", { count: "exact", head: true })
+      .eq("fonte_id", taco.data!.id).eq("status", "publicado");
+    expect(visto.count).toBe(publicados.count); // usuário comum vê só os publicados
   });
 
   it("usuário comum lê só publicado e não grava, altera nem apaga", async () => {

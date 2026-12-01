@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Pós-E2 — ambiente de teste e e-mail (2026-11-30)
+- Site de teste publicado: https://teste.levvaup.com.br (Hostinger, Web App Node, GitHub `main`).
+- SMTP próprio `nao-responda@levvaup.com.br`; modelos de e-mail em português.
+- Nova rota `/auth/confirmar` (token_hash): links de confirmação e recuperação funcionam em qualquer navegador/aparelho.
+- `scripts/copiar-chave.ps1`: copia uma chave do `.env.local` para a área de transferência sem mostrar na tela.
+
 ## E2 — Identidade, painel e bibliotecas (2026-11-30)
 - Pendências da E1: limite de tentativas persistente no banco (chave em SHA-256), funções das policies no schema `privado`, dependente órfão sem acesso automático (admin assume por ação explícita, auditada).
 - M02: paleta LevvaUp, Manrope + Inter, modo claro/escuro, letra 100/112/125%, menu lateral no computador e inferior no celular, contraste AA medido.
