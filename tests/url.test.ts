@@ -19,7 +19,9 @@ describe("baseDoSite", () => {
 });
 
 describe("ipDaRequisicao", () => {
-  it("pega a primeira entrada do x-forwarded-for", () =>
-    expect(ipDaRequisicao(new Headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" }))).toBe("1.2.3.4"));
+  it("prefere x-real-ip (sobrescrito pelo proxy) e ignora x-forwarded-for forjado", () =>
+    expect(ipDaRequisicao(new Headers({ "x-real-ip": "5.6.7.8", "x-forwarded-for": "9.9.9.9, 5.6.7.8" }))).toBe("5.6.7.8"));
+  it("sem x-real-ip, usa a última entrada do x-forwarded-for (a do proxy)", () =>
+    expect(ipDaRequisicao(new Headers({ "x-forwarded-for": "9.9.9.9, 5.6.7.8" }))).toBe("5.6.7.8"));
   it("sem cabeçalho, desconhecido", () => expect(ipDaRequisicao(new Headers())).toBe("desconhecido"));
 });

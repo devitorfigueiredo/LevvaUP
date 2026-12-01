@@ -48,7 +48,7 @@ Ambiente: Supabase `levvaup-teste` (conta vitor.verdini, São Paulo, grátis), m
 
 Pendentes:
 - Login com Google: depende das credenciais OAuth.
-- IP real atrás do proxy da Hostinger (limitador): não verificado.
+
 - Foto de perfil pelo celular (câmera/HEIC): não testada nesta rodada.
 
 ## E2 — 2026-11-30 (Supabase de teste, contas fictícias)
@@ -63,7 +63,7 @@ Pendentes:
 | Cálculos: nutrição com valores TACO reais, parcial com indisponível, escala de porções, conversões, CSV/JSON | passou |
 | Navegador: painel /admin com dados reais (busca, incompletos), publicar 1 alimento de teste, ficha na biblioteca (celular) | ok |
 | Contraste AA (claro e escuro) | todos os pares passam (DESIGN_SYSTEM.md) |
-Pendentes: IP real atrás do proxy, login com Google, fotos (decisão: por último).
+Pendentes: login com Google, fotos (decisão: por último).
 
 ## Pós-E2 — 2026-11-30 (site de teste https://teste.levvaup.com.br, contas fictícias)
 | Teste | Resultado |
@@ -74,3 +74,4 @@ Pendentes: IP real atrás do proxy, login com Google, fotos (decisão: por últi
 | Link do e-mail aberto em **outro navegador** (fluxo PKCE do /auth/callback) | **falhou** (caía em /entrar) → corrigido com `/auth/confirmar` (token_hash) e modelos de e-mail novos |
 | `/auth/confirmar` com token inválido → /recuperar-senha; token real → /nova-senha com sessão; senha fraca recusada; senha forte salva → /hoje; mesmo link de novo → recusado | ok |
 | Suíte `npx vitest run` | 188 passaram (teste da TACO ajustado: 597 = em revisão + 1 publicado de propósito no teste) |
+| IP real atrás do proxy (rota temporária, já removida): `x-forwarded-for` forjado (9.9.9.9) chega em 1º lugar; `x-real-ip` forjado é sobrescrito pelo IP real | limitador passou a usar `x-real-ip` (fallback: último valor do `x-forwarded-for`); `tests/url.test.ts` cobre o caso forjado |

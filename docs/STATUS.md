@@ -8,7 +8,8 @@ Atualizado em 2026-11-30. Identificadores: macroetapas E0–E5, módulos M00–M
 - Alimentos: 597 cadastrados (TACO), 0 revisados por profissional, 1 publicado só no teste para validar o fluxo.
 - Receitas: 10 exemplos (Demonstração, rascunho, sem ingredientes). Exercícios: 10 exemplos (Demonstração, rascunho, sem orientações). Artigos: 0.
 - Pós-E2 (2026-11-30): **site de teste no ar** em https://teste.levvaup.com.br (Web App Node na Hostinger, publica a partir da `main`); SMTP próprio `nao-responda@levvaup.com.br` (e-mail grátis da Hostinger por 12 meses, renovação automática desligada, ativo até 2027-11-30); recuperação de senha testada de ponta a ponta.
-- Pendentes: IP real atrás do proxy (limitador), Google (por último), fotos (por último).
+- IP real atrás do proxy: verificado e corrigido (2026-12-01).
+- Pendentes: Google (por último), fotos (por último).
 
 ## E1 — Fundação (M01, M02 estrutura, M03): **concluída no ambiente de teste, aguardando aprovação**
 | Parte | Situação |
@@ -30,7 +31,7 @@ Atualizado em 2026-11-30. Identificadores: macroetapas E0–E5, módulos M00–M
 ## Checklist de publicação (teste e produção)
 - Variáveis `NEXT_PUBLIC_*` presentes **antes do build** (são embutidas no build; o Web App de teste precisa do próprio `NEXT_PUBLIC_SITE_URL`).
 - Supabase → Authentication: **"Confirm email" ligado** (a segurança do convite depende disso); senha mínima 8; Redirect URLs `<site>/**`; modelos de e-mail (Confirmar cadastro, Recuperar senha) apontando para `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=…`; SMTP próprio (smtp.hostinger.com:465).
-- Conferir atrás do proxy da Hostinger: redirects corretos e o cabeçalho de IP real para os limites de tentativas (hoje o primeiro valor do `x-forwarded-for` pode ser forjado).
+- Conferir atrás do proxy da Hostinger: redirects corretos e o cabeçalho de IP real para os limites de tentativas (**verificado 2026-12-01**: a Hostinger sobrescreve `x-real-ip` e mantém valores forjados no início do `x-forwarded-for`; o app usa `x-real-ip`, ou o último valor do `x-forwarded-for`).
 - Aplicar migrações 0001 → 0004 em ordem; rodar `tests/rls.test.ts` com contas de teste; conferir os avisos de segurança do Supabase.
 
 ## Ambientes
