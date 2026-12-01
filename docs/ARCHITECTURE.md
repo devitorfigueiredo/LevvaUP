@@ -46,5 +46,13 @@ Supabase (projeto próprio, a criar)
 ## Variáveis de ambiente
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` (embutidas no build), `SUPABASE_SERVICE_KEY` (só servidor). Modelo em `.env.example`.
 
-## Publicação (pendente)
-GitHub privado → deploy automático no Web App da Hostinger (`npm run build` / `npm start`), domínio levvaup.com.br. Antes do primeiro deploy, conferir atrás do proxy da Hostinger: origem usada nos redirects e IP real para o limitador.
+## Publicação
+Teste: GitHub privado (branch `main`) → deploy automático no Web App da Hostinger em https://teste.levvaup.com.br. Atrás do proxy, os redirects usam `NEXT_PUBLIC_SITE_URL` e o limitador usa `x-real-ip` (verificado em 2026-12-01). Produção (levvaup.com.br) só com aprovação.
+
+## E3 — módulos de regras (sem IA)
+- `lib/avaliacao.ts` (M05): perguntas por faixa etária, validação, bloqueios (meta de peso, restrição calórica, jejum, estimativa calórica, treino intenso, exercício), intensidade máxima, regiões com dor, alertas.
+- `lib/cardapio.ts` (M08): filtros de restrição e alergia (alergênico desconhecido fica fora), geração determinística, alternativas, ingredientes escalados, estimativa TACO.
+- `lib/compras.ts` (M09–M11): unidades-base, chave de produto, consolidação, desconto de estoque, embalagens, regeneração sem apagar manuais, WhatsApp, preço por kg/L/un, estatísticas com data, orçamento, validade.
+- `lib/treino.ts` (M13–M14): divisões A/B/C/Full Body, exclusão por dor e equipamento, prescrição inicial, progressão conservadora, MET.
+- `lib/contexto.ts`: perfil escolhido (eu/dependente), casa (família/conta) e avaliação para todas as telas.
+- Rotas novas: `/avaliacao`, `/alimentacao` (cardápio), `/estoque`, `/compras`, `/compras/[id]`, `/mercados`, `/movimento`, `/movimento/treino/[id]`, `/movimento/mobilidade`. Compras entrou no menu principal.

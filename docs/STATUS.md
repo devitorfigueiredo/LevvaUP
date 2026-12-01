@@ -1,8 +1,14 @@
 # STATUS
 
-Atualizado em 2026-11-30. Identificadores: macroetapas E0–E5, módulos M00–M25 (ver `MINDMASTER.md`).
+Atualizado em 2026-12-01. Identificadores: macroetapas E0–E5, módulos M00–M25 (ver `MINDMASTER.md`).
 
 ## E0 — Documentação (M00): **aprovada com ressalvas** (auditoria de 2026-11-25)
+
+## E3 — Planejamento, compras e treino: **concluída no ambiente de teste (2026-12-01), aguardando auditoria externa**
+- M05 avaliação individual · M08 cardápio por regras · M09 estoque · M10 lista de compras (menu principal) · M11 preços e orçamento · M13 treinos · M14 atividades · M15 mobilidade · tela Hoje integrada.
+- Migrações 0009–0014 aplicadas no Supabase de teste. 245 testes automáticos passando (inclui RLS da E3 no banco real).
+- Dados de demonstração SÓ no teste (`scripts/demo-e3.mjs`): 21 alimentos TACO publicados com alergênicos preenchidos, 10 receitas "Teste —" publicadas (fictícias, não revisadas), 40 preços fictícios, classificação dos 10 exercícios de demonstração (continuam rascunho).
+- Limitações: exercício sem revisão profissional não é publicado (usuário comum vê treino vazio; equipe de conteúdo vê prévia); imagens de exercícios pendentes (fotos por último); quantidades da lista vêm do alimento pronto (TACO sem fator de cocção); leite em gramas.
 
 ## E2 — Identidade, painel e bibliotecas: **concluída no ambiente de teste, aguardando aprovação**
 - Alimentos: 597 cadastrados (TACO), 0 revisados por profissional, 1 publicado só no teste para validar o fluxo.

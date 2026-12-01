@@ -36,16 +36,16 @@ Conta de acesso (login, 18+)  ──1:0..1──  Família (grupo)
 |---|---|---|
 | **E0** Documentação | M00 Documentação e Mindmaster | aprovada com ressalvas |
 | **E1** Fundação | M01 Arquitetura e infraestrutura · M02 Identidade visual · M03 Perfis familiares | aprovada parcialmente (M02 concluído na E2) |
-| **E2** Conteúdo e administração | M02 (conclusão) · M04 Painel administrativo · M06 Biblioteca de alimentos · M07 Biblioteca de receitas · M12 Biblioteca ilustrada de exercícios · banco de mídia | concluída em teste, aguardando aprovação |
-| **E3** Planejamento, compras e treino | M05 Avaliação individual · M08 Planejamento alimentar · M09 Geladeira, freezer e despensa · M10 Lista inteligente de compras · M11 Supermercados, preços e orçamento · M13 Musculação · M14 Esportes · M15 Mobilidade e postura | não iniciada |
+| **E2** Conteúdo e administração | M02 (conclusão) · M04 Painel administrativo · M06 Biblioteca de alimentos · M07 Biblioteca de receitas · M12 Biblioteca ilustrada de exercícios · banco de mídia | concluída em teste |
+| **E3** Planejamento, compras e treino | M05 Avaliação individual · M08 Planejamento alimentar · M09 Geladeira, freezer e despensa · M10 Lista inteligente de compras · M11 Supermercados, preços e orçamento · M13 Musculação · M14 Esportes · M15 Mobilidade e postura | concluída em teste, aguardando auditoria |
 | **E4** Bem-estar e acompanhamento | M16 Sono e recuperação · M17 Suplementos · M18 Hidratação e hábitos · M19 Histórico de saúde · M20 Calendário e lembretes · M21 Evolução e gráficos · M22 Relatórios em PDF | não iniciada |
 | **E5** IA, segurança e lançamento | M23 IA opcional · M24 Segurança e backups · M25 Testes finais e publicação | não iniciada |
 
 Segurança e privacidade (M24) são aplicadas em todos os módulos desde a E1; o M24 consolida backups e auditoria.
 
 ## Módulo principal: Compras (M09 + M10 + M11)
-Previsto na arquitetura, **não implementado**. Ligado à família (ou à conta, para quem usa sozinho). Escopo futuro:
-compras compartilhadas · lista automática pelo cardápio · estoque doméstico · controle de validade · comparação de preços · histórico de compras · orçamento semanal e mensal · custo por refeição · substituições alimentares · higiene e limpeza · leitura de código de barras · leitura de notas fiscais · exportação para WhatsApp.
+**Implementado na E3** (M09 estoque, M10 lista, M11 preços e orçamento), ligado à família ou à conta de quem usa sozinho. Escopo:
+compras compartilhadas · lista automática pelo cardápio · estoque doméstico · controle de validade · comparação de preços · histórico de compras · orçamento semanal e mensal · custo por refeição · substituições alimentares · higiene e limpeza · leitura de código de barras e de notas fiscais (estrutura preparada, não implementada) · exportação para WhatsApp e PDF.
 
 ## Dependências entre módulos
 - M01 (arquitetura) e M03 (perfis/família) sustentam tudo.
@@ -60,6 +60,13 @@ compras compartilhadas · lista automática pelo cardápio · estoque doméstico
 | Macro | Situação |
 |---|---|
 | E0 | aprovada com ressalvas (auditoria 2026-11-25) |
-| E1 | em conclusão: cadastro sem CPF, família, convites, dependentes; falta Supabase de teste (conta nova grátis), testes reais, GitHub e publicação de teste |
+| E1 | concluída em teste (site https://teste.levvaup.com.br) |
+| E2 | concluída em teste; pendências resolvidas em 2026-11-30 e 2026-12-01 (Hostinger, SMTP, recuperação de senha, IP real) |
+| E3 | concluída em teste em 2026-12-01; relatório `docs/relatorios/etapa-03.pdf`; aguardando auditoria externa |
 
-Detalhes: `STATUS.md`. Próxima decisão do Vitor: aprovar a E1 depois dos testes de segurança.
+## Integração (E3)
+```
+Perfil → Avaliação (M05) → Cardápio (M08) → Estoque (M09) → Lista de compras (M10) → Preços e orçamento (M11)
+Perfil → Avaliação (M05) → Exercícios (biblioteca E2) → Treino (M13) → Sessão e atividade (M13/M14) → Evolução (E4)
+```
+Fotos e login com Google ficam por último (decisão do Vitor). Detalhes em `STATUS.md`.

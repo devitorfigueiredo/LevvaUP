@@ -38,3 +38,10 @@ Guia Alimentar para a População Brasileira (gov.br/saude) · TBCA (tbca.net.br
 
 ## Sinais de alerta (texto fixo, revisado)
 Perda de controle urinário/intestinal, dormência íntima, fraqueza progressiva, dor no peito, desmaio, sonolência persistente ou suspeita de apneia → orientar atendimento profissional ou urgência. Dor diária moderada bloqueia progressões intensas e sugere avaliação.
+
+## E3
+- Cardápio, treino e mobilidade usam só conteúdo **publicado** (revisado). Exercício publicado exige revisão profissional (check no banco).
+- Ambiente de teste: receitas "Teste —" e 21 alimentos TACO foram publicados só para demonstrar o fluxo (`scripts/demo-e3.mjs`); não valem como conteúdo revisado e não vão para produção.
+- Alimento com alergênicos não informados fica fora do cardápio de quem tem alergia; a equipe deve preencher `alergenicos` na revisão.
+- Mobilidade e postura: conteúdo educativo, nunca tratamento fisioterapêutico nem promessa de cura (aviso fixo na tela).
+- Estimativas (calorias do dia, gasto por MET) são aproximações rotuladas; não aparecem para crianças, adolescentes ou quem relatou transtorno alimentar.

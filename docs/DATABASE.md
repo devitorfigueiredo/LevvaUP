@@ -82,6 +82,20 @@ Dados iniciais: fontes TACO, TBCA e USDA FDC (só a TACO importada); 19 categori
 
 0007 (gerada; `python -I scripts/gerar-sql-taco.py`): categoria por regra explícita — grupo TACO direto; "Carnes e derivados" por palavra-chave (aves → bovinas → suínas e outras; caldos em tablete → temperos; sem regra = erro); "Verduras, hortaliças" → tubérculos (batata, mandioca, inhame, cará, polvilho, puba, pão de queijo), verduras (folhas e ervas) ou legumes; "Miscelâneas" → temperos (sal, shoyu, tempero) ou industrializados. O gerador falha se algum alimento ficar sem categoria; a migração falha se não entrarem os 597. Idempotente (`on conflict (fonte_id, fonte_ref) do nothing`).
 
+## E3 (0009–0014)
+Acesso: `privado.posso_perfil(user_id, dependente_id)` = a própria conta ou dependente sob minha responsabilidade; `privado.posso_casa(familia_id, user_id)` = minha família ou minha conta (uso individual).
+
+| Tabela | Dono | Observações |
+|---|---|---|
+| `avaliacoes` | perfil | só respostas (jsonb < 16 KB); bloqueios e alertas recalculados no app; histórico (uma linha por envio); `criado_por = auth.uid()` |
+| `refeicoes` | perfil **ou** família | momento, horário, receita/alimento/descrição, porções/gramas, `origem` manual/gerado, `feita_em` |
+| `mercados`, `precos`, `orcamentos` | casa | preço sempre com `data`; `origem='compra'` só pela função `confirmar_compra` |
+| `estoque_itens`, `estoque_movimentos` | casa | quantidade só muda por movimento (`movimentar_estoque`, gatilho de entrada inicial, `confirmar_compra`) |
+| `listas_compras`, `lista_itens` | casa (família = compartilhada; `user_id` = individual) | uma linha por produto e unidade (`unique(lista_id, chave, unidade)`); `qtd_manual`, `qtd_cardapio` e `qtd_estoque` separados; `estoque_em` marca a confirmação (idempotente) |
+| `treinos`, `treino_exercicios`, `sessoes_treino`, `sessao_series`, `atividades` | perfil | séries com repetições e carga; esforço e desconforto 0–10 |
+
+Funções (security definer, `search_path=''`, só `authenticated`): `movimentar_estoque(item, tipo, qtd, motivo)` e `confirmar_compra(item, qtd, preco, mercado, local, validade)`. Categorias de mobilidade (M15) inseridas em `categorias` (tipo exercício).
+
 ## Funções da família (security definer, `search_path=''`, execute só para `authenticated`)
 - Auxiliares das policies (schema `privado`, fora da API desde a 0005; usage+execute só para `authenticated`): `privado.minha_familia()`, `privado.sou_admin_da(f)`, `privado.sou_responsavel(d)` (responsável **e** membro da família do dependente). Leem `membros` sem RLS, o que evita recursão.
 - As RPCs abaixo continuam chamáveis por qualquer logado (intencional): cada uma confere papel e família por dentro.

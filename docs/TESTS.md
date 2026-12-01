@@ -75,3 +75,17 @@ Pendentes: login com Google, fotos (decisão: por último).
 | `/auth/confirmar` com token inválido → /recuperar-senha; token real → /nova-senha com sessão; senha fraca recusada; senha forte salva → /hoje; mesmo link de novo → recusado | ok |
 | Suíte `npx vitest run` | 188 passaram (teste da TACO ajustado: 597 = em revisão + 1 publicado de propósito no teste) |
 | IP real atrás do proxy (rota temporária, já removida): `x-forwarded-for` forjado (9.9.9.9) chega em 1º lugar; `x-real-ip` forjado é sobrescrito pelo IP real | limitador passou a usar `x-real-ip` (fallback: último valor do `x-forwarded-for`); `tests/url.test.ts` cobre o caso forjado |
+
+## E3 — 2026-12-01 (Supabase de teste, contas e dados fictícios)
+| Teste | Resultado |
+|---|---|
+| Suíte completa (`npx vitest run`) após 0009–0014 | **245 passaram, 0 falharam** |
+| RLS E3 no banco real (`tests/rls-e3.test.ts`): isolamento entre famílias; outro adulto da família não vê avaliação/treinos; só o responsável grava pelo dependente; `criado_por` não forjável; refeição da família visível só à família; estoque só por movimento (saída maior que o saldo recusada; outra família não movimenta); lista familiar compartilhada e individual privada; produto duplicado recusado; mercado de outra família recusado; confirmar compra 2× não duplica estoque nem preço; preço de compra não forjável | 6/6 passaram |
+| Avaliação (cenários fictícios: adulto sedentário, esportista, criança, adolescente, gestante, idoso com e sem liberação, sintoma, dor persistente, transtorno alimentar, diabetes) | 15 testes passaram |
+| Cardápio (vegetariano, vegano, alergias por alergênico/categoria/traços/informação ausente, sem glúten, sem lactose, frutos do mar, não gosta; rotação; alternativas; escala; estimativa e parcial) | 11 testes passaram |
+| Compras/estoque/preços (unidades, equivalentes, consolidação, desconto, embalagens, regeneração sem apagar manual, WhatsApp, preço por kg/L/un, estatísticas e preço antigo, orçamento, substituição econômica, validade) | 14 testes passaram |
+| Treino/atividades (divisão, equipamento, dor, prescrição, progressão conservadora, MET, frequência) | 10 testes passaram |
+| Navegador (Ana e dependente Lia, 8 anos, alergia a ovo): avaliação dinâmica sem gestação e com rotina escolar; emagrecimento recusado; cardápio sem receitas com ovo; almoço sem opção avisado (antes de corrigir alergênico do arroz); troca só com alternativas seguras; ingredientes levados à lista consolidada; produto manual mantido ao regerar; compra confirmada → estoque 1 kg e preço R$ 6,49; saída de 200 g com histórico; treino montado só com exercícios sem equipamento; sessão registrada e progressão "+1 repetição"; caminhada sem calorias (criança); mobilidade com aviso educativo | ok |
+| Build de produção (`next build`) | ok |
+| Responsividade | capturas 390 px e 1280 px no relatório |
+Pendentes: imagens dos exercícios (fotos por último); exercícios com revisão profissional; código de barras e nota fiscal (só estrutura).

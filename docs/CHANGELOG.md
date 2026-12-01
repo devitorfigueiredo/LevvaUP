@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## E3 — Planejamento, compras e treino (2026-12-01)
+- M05 avaliação individual por regras; M08 cardápio diário/semanal/mensal com restrições, alergias, troca, porções, refeições da família e registro; M09 estoque com movimentos e validade; M10 lista de compras no menu principal (cardápio→lista, desconto do estoque, compra→estoque e preço, WhatsApp, PDF, histórico, reaproveitamento); M11 mercados, preços com data, orçamento, custo por receita/porção/cardápio; M13 treinos pela biblioteca com séries, cargas, cronômetro e progressão conservadora; M14 atividades com gasto aproximado; M15 mobilidade educativa; tela Hoje integrada.
+- Migrações 0009–0014; testes de RLS da E3 no banco real; 245 testes.
+- Limitador passa a usar o IP real atrás do proxy da Hostinger (`x-real-ip`).
+
 ## Pós-E2 — ambiente de teste e e-mail (2026-11-30)
 - Site de teste publicado: https://teste.levvaup.com.br (Hostinger, Web App Node, GitHub `main`).
 - SMTP próprio `nao-responda@levvaup.com.br`; modelos de e-mail em português.

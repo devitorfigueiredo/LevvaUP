@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório E3 — LevvaUp · Vida em Família</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #25332F; font-size: 10pt; line-height: 1.45; }
+  h1 { color: #28634F; font-size: 19pt; margin: 0 0 1mm; }
+  h2 { color: #28634F; font-size: 12.5pt; border-bottom: 1px solid #A8C5AC; padding-bottom: 1mm; margin: 5mm 0 2mm; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+  .sub { color: #53625C; margin: 0 0 3mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0; }
+  th, td { border: 1px solid #d6e2d8; padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #F5F1E8; } tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #F5F1E8; padding: 0 1mm; }
+  .caixa { background: #F5F1E8; border-left: 3px solid #28634F; padding: 2mm 3mm; }
+  .alerta { background: #fff6e6; border-left: 3px solid #c9822b; padding: 2mm 3mm; }
+  .ok { color: #1E6B3A; font-weight: 600; } .pend { color: #7A4F00; font-weight: 600; }
+  ul { margin: 1mm 0 2mm 5mm; padding-left: 3mm; }
+  .telas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; align-items: start; }
+  .telas figure, .larga { margin: 0; break-inside: avoid; }
+  .telas img { width: 100%; max-height: 120mm; object-fit: cover; object-position: top; border: 1px solid #d6e2d8; border-radius: 2mm; }
+  .larga img { width: 100%; max-height: 150mm; object-fit: cover; object-position: top; border: 1px solid #d6e2d8; border-radius: 2mm; }
+  figcaption { font-size: 8pt; color: #53625C; text-align: center; }
+  .logo { height: 15mm; float: right; } .quebra { break-before: page; }
+  pre { font-family: Consolas, monospace; font-size: 8.5pt; background: #F5F1E8; padding: 2mm 3mm; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<img class="logo" src="../../public/marca/logo-claro.png" alt="LevvaUp">
+<h1>Relatório — Macroetapa E3</h1>
+<p class="sub">LevvaUp · Vida em Família · Planejamento individual, alimentação, compras e atividades físicas · 01/12/2026</p>
+
+<div class="caixa"><b>Resumo.</b> A E3 está <b>concluída no ambiente de teste</b>. Estão funcionando, de ponta a ponta, M05 avaliação individual, M08 cardápio, M09 estoque, M10 lista de compras (no menu principal), M11 preços e orçamento, M13 treinos, M14 atividades e M15 mobilidade, além da tela Hoje integrada.
+<ul>
+  <li><b>245 testes automáticos passaram</b>, incluindo 6 testes de segurança (RLS) da E3 contra o Supabase real.</li>
+  <li>Tudo funciona por regras fixas, <b>sem IA e sem API paga</b>.</li>
+  <li>Nenhum dado real de saúde foi usado: contas, receitas de teste e preços são fictícios.</li>
+  <li>Link de teste: <b>https://teste.levvaup.com.br</b>. Produção não foi publicada.</li>
+</ul>
+Antes da E3 foram resolvidas as pendências técnicas da E2: site de teste na Hostinger, SMTP próprio, recuperação de senha completa (com correção para links abertos em outro aparelho) e IP real atrás do proxy.</div>
+
+<h2>1. O que foi desenvolvido</h2>
+<table>
+<tr><th style="width:18%">Módulo</th><th>Entregue</th><th style="width:28%">Regras de segurança</th></tr>
+<tr><td>Pendências E2</td><td>Hostinger (Web App, deploy pela <code>main</code>); SMTP <code>nao-responda@levvaup.com.br</code>; e-mails em português; rota <code>/auth/confirmar</code> (token_hash); limitador com <code>x-real-ip</code></td><td>Link de recuperação vale 1 vez; IP forjado ignorado (medido no proxy)</td></tr>
+<tr><td>M05 Avaliação</td><td>Questionário dinâmico por faixa (criança, adolescente, adulto, idoso): altura, peso quando apropriado, 9 objetivos, preferências, alergias, restrições, rotina, horários, sono, experiência, condições, sintomas, dor persistente e local, limitações, liberação profissional, equipamentos e atividades. Histórico de avaliações.</td><td>Sem diagnóstico. Menores, gestantes e transtorno alimentar: sem meta de peso, restrição calórica ou jejum. Sintomas suspendem exercício. Dor persistente exclui a região. Idoso nunca recebe "livre" automático.</td></tr>
+<tr><td>M08 Cardápio</td><td>Motor por regras sobre a biblioteca publicada: dia, semana ou mês; café, lanches, almoço, jantar, ceia e sobremesa; horários; troca de receita; ajuste de porções; refeição personalizada; refeições da família; registro "feita"; estimativa do dia (TACO) com metodologia; levar ingredientes à lista.</td><td>Alergênico desconhecido = fora; traços contam; sem opção segura → aviso (não inventa); sem estimativa para menores e transtorno alimentar.</td></tr>
+<tr><td>M09 Estoque</td><td>Geladeira, freezer e despensa compartilhados: produto, quantidade, unidade, local, compra, abertura, validade, preço, mercado, lote, mínimo; entrada, saída e ajuste com histórico; alertas de validade e falta; receitas possíveis com o que há, priorizando o que vence logo.</td><td>Quantidade só muda por movimento auditado; aviso fixo de que a validade não garante segurança.</td></tr>
+<tr><td>M10 Lista de compras</td><td>Menu principal; listas individuais e familiares; semanal, mensal ou personalizada; produto manual; geração pelo cardápio de todos os perfis autorizados; consolidação; desconto do estoque; conversão de unidades; sugestão de embalagem; compra com quantidade, preço e mercado → estoque e histórico de preço; WhatsApp; PDF; histórico; reaproveitamento; 12 categorias.</td><td>Regerar nunca apaga o que é manual; produto equivalente não duplica; listas sem dado de saúde; confirmação idempotente.</td></tr>
+<tr><td>M11 Preços e orçamento</td><td>Mercados e fornecedores; histórico de preços; comparação por kg, L e unidade e entre embalagens; último, menor e médio; orçamento semanal e mensal; gastos por categoria e por mercado; custo por receita, por porção e do cardápio; previsto × realizado; substituições econômicas (pares revisados).</td><td>Todo preço com data; "antigo" depois de 30 dias; nunca exibido como oferta; só preços manuais ou de compra.</td></tr>
+<tr><td>M13 Musculação</td><td>Treinos pela biblioteca: casa, academia, ao ar livre; Full Body e A/B/C; equipamentos da avaliação; séries, repetições, carga, intervalo e cronômetro; registro de sessão (séries, cargas, esforço, desconforto); histórico; progressão; substituição; imagens das posições inicial e final.</td><td>Prescrição inicial conservadora; progressão só se completou com esforço ≤ 7 e sem desconforto; desconforto ≥ 4 → pausar.</td></tr>
+<tr><td>M14 Atividades</td><td>Caminhada, corrida, MTB, ergométrica, futebol, natação, dança, recreativos, ar livre: data, horário, duração, distância, intensidade percebida, observações, histórico, frequência semanal.</td><td>Gasto por MET sempre "aproximação"; oculto para menores.</td></tr>
+<tr><td>M15 Mobilidade</td><td>Biblioteca por tema (matinal, pausas no trabalho, baixo impacto, equilíbrio, quadril, ombros, estabilidade, posições para dormir, ergonomia, recuperação).</td><td>Aviso fixo: educativo, não é fisioterapia nem cura.</td></tr>
+</table>
+
+<h2>2. Integração</h2>
+<pre>Perfil → Avaliação → Cardápio → Estoque → Lista de compras → Preços e orçamento
+Perfil → Avaliação → Exercícios (biblioteca) → Treino → Sessão/Atividade → (Evolução, E4)</pre>
+<p><b>Fluxo demonstrado no navegador</b>, com a conta fictícia Ana e a dependente Lia (8 anos, alergia a ovo):</p>
+<ul>
+  <li><b>Avaliação:</b> sem pergunta de gestação e com rotina escolar. O emagrecimento foi recusado; ficaram bloqueados metas de peso, restrição calórica, jejum e calorias.</li>
+  <li><b>Cardápio da semana:</b> nenhuma receita com ovo. A troca só oferece opções seguras.</li>
+  <li><b>Lista de compras:</b> 13 ingredientes consolidados por seção. Um produto manual (sabão em pó) foi adicionado.</li>
+  <li><b>Compra e estoque:</b> o arroz foi comprado (1 kg, R$ 6,49) e entrou sozinho no estoque e no histórico de preços.</li>
+  <li><b>Regerar a lista:</b> manteve o sabão e o arroz comprado, sem duplicar nada.</li>
+  <li><b>Saída do estoque:</b> 200 g, com histórico.</li>
+  <li><b>Treino:</b> montado só com exercícios sem equipamento. A sessão foi registrada e a progressão sugeriu "+1 repetição".</li>
+  <li><b>Caminhada:</b> registrada sem calorias, por ser criança.</li>
+</ul>
+
+<h2 class="quebra">3. Capturas (celular 390 px)</h2>
+<div class="telas">
+  <figure><img src="etapa-03/hoje-lia-390.jpg"><figcaption>Hoje (dependente)</figcaption></figure>
+  <figure><img src="etapa-03/avaliacao-lia-390.jpg"><figcaption>Avaliação — criança</figcaption></figure>
+  <figure><img src="etapa-03/avaliacao-ana-390.jpg"><figcaption>Avaliação — adulto</figcaption></figure>
+  <figure><img src="etapa-03/alimentacao-lia-390.jpg"><figcaption>Cardápio da semana</figcaption></figure>
+  <figure><img src="etapa-03/compras-390.jpg"><figcaption>Listas de compras</figcaption></figure>
+  <figure><img src="etapa-03/lista-390.jpg"><figcaption>Lista consolidada</figcaption></figure>
+  <figure><img src="etapa-03/estoque-390.jpg"><figcaption>Geladeira e despensa</figcaption></figure>
+  <figure><img src="etapa-03/mercados-390.jpg"><figcaption>Preços e orçamento</figcaption></figure>
+  <figure><img src="etapa-03/movimento-lia-390.jpg"><figcaption>Movimento</figcaption></figure>
+  <figure><img src="etapa-03/treino-lia-390.jpg"><figcaption>Ficha de treino</figcaption></figure>
+  <figure><img src="etapa-03/mobilidade-390.jpg"><figcaption>Mobilidade</figcaption></figure>
+  <figure><img src="etapa-03/hoje-ana-390.jpg"><figcaption>Hoje (adulto)</figcaption></figure>
+</div>
+
+<h2 class="quebra">Capturas (computador 1280 px)</h2>
+<figure class="larga"><img src="etapa-03/hoje-lia-1280.jpg"><figcaption>Hoje integrado</figcaption></figure>
+<figure class="larga"><img src="etapa-03/mercados-1280.jpg"><figcaption>Preços, orçamento e custo por receita</figcaption></figure>
+<figure class="larga quebra"><img src="etapa-03/alimentacao-lia-1280.jpg"><figcaption>Cardápio</figcaption></figure>
+<figure class="larga"><img src="etapa-03/lista-1280.jpg"><figcaption>Lista de compras</figcaption></figure>
+
+<h2 class="quebra">4. Exemplos</h2>
+<h3>Cardápio gerado (Lia, alergia a ovo, 01–03/12)</h3>
+<table><tr><th>Dia</th><th>Café da manhã</th><th>Almoço</th><th>Jantar</th></tr>
+<tr><td>01/12</td><td>Mingau de aveia com mamão</td><td>Arroz, feijão, frango e salada</td><td>Sopa de legumes com carne</td></tr>
+<tr><td>02/12</td><td>Mingau de aveia com mamão</td><td>Peixe com batata e arroz</td><td>Sopa de legumes com carne</td></tr>
+<tr><td>03/12</td><td>Mingau de aveia com mamão</td><td>Arroz, feijão, frango e salada</td><td>Sopa de legumes com carne</td></tr></table>
+<p>Ficaram de fora "Pão com ovo e banana", "Arroz, feijão, ovo e legumes" e "Omelete com salada e pão" (alergia). Também ficam de fora alimentos sem informação de alergênicos. A estimativa calórica não aparece, por ser criança.</p>
+
+<h3>Lista de compras (semana 01–07/12, consolidada)</h3>
+<table><tr><th>Seção</th><th>Itens (quantidade do cardápio · sugestão de embalagem)</th></tr>
+<tr><td>Carnes</td><td>Patinho grelhado 560 g (1 × 1 kg) · Peito de frango 400 g (1 × 500 g)</td></tr>
+<tr><td>Peixes</td><td>Merluza 360 g (1 × 500 g)</td></tr>
+<tr><td>Hortifrúti</td><td>Batata 1,15 kg · Mamão 700 g · Cenoura 420 g · Chuchu 420 g · Tomate 200 g · Alface 120 g</td></tr>
+<tr><td>Laticínios</td><td>Leite integral 1,4 kg</td></tr>
+<tr><td>Mercearia</td><td>Arroz 780 g (<b>comprado 1 kg · R$ 6,49</b>) · Feijão 400 g · Aveia 210 g</td></tr>
+<tr><td>Limpeza</td><td>Sabão em pó 1 un (manual, mantido ao regerar)</td></tr></table>
+
+<h3>Controle financeiro (preços fictícios do teste)</h3>
+<ul>
+  <li>Gasto da semana R$ 6,49 (Mercearia), registrado pela compra confirmada.</li>
+  <li>Comparação: feijão R$ 7,20/kg no Mercado Teste B (28/11) e R$ 8,00/kg no Mercado Teste A (25/11). Menor R$ 7,20, médio R$ 7,60.</li>
+  <li>Custo por porção: salada de frutas R$ 1,29; banana com castanha R$ 2,09; mingau R$ 2,33; arroz, feijão, ovo e legumes R$ 3,28.</li>
+  <li>Custo estimado do cardápio da semana: R$ 69,98.</li>
+</ul>
+
+<h3>Ficha de treino (Lia · Full Body · em casa · intensidade até moderada)</h3>
+<table><tr><th>Exercício</th><th>Prescrição</th><th>Descanso</th><th>Após a sessão</th></tr>
+<tr><td>Afundo · Agachamento livre · Elevação de panturrilha · Flexão na parede · Marcha estacionária · Mobilidade de ombros com bastão</td><td>3 × 10</td><td>1:15</td><td>Completou com esforço 6/10, sem desconforto → "+1 repetição por série"</td></tr></table>
+<p class="alerta">Os exercícios de demonstração aparecem como <b>"prévia · não revisado"</b> só para a equipe de conteúdo (a conta Ana tem esse papel). Usuários comuns veem apenas exercícios publicados, e publicar exige revisão profissional (regra do banco). As imagens das posições aparecem como "Imagem pendente" porque as fotos ficam para o fim.</p>
+
+<h2>5. Testes e resultados</h2>
+<table><tr><th>Teste</th><th>Resultado</th></tr>
+<tr><td>Suíte completa (<code>npx vitest run</code>)</td><td class="ok">245/245</td></tr>
+<tr><td>RLS E3 no banco real:
+<ul>
+  <li>isolamento entre famílias;</li>
+  <li>outro adulto não vê saúde;</li>
+  <li>permissões de dependentes;</li>
+  <li><code>criado_por</code> não forjável;</li>
+  <li>refeição da família;</li>
+  <li>estoque só por movimento;</li>
+  <li>lista compartilhada e lista privada;</li>
+  <li>produto duplicado recusado;</li>
+  <li>mercado de outra família recusado;</li>
+  <li>compra confirmada 2× sem duplicar;</li>
+  <li>preço de compra não forjável.</li>
+</ul></td><td class="ok">6/6</td></tr>
+<tr><td>Avaliação, com cenários fictícios: adulto sedentário, esportista, criança, adolescente, gestante, idoso, sintomas, dor, transtorno alimentar, diabetes</td><td class="ok">15/15</td></tr>
+<tr><td>Cardápio: restrições, alergias, traços, informação ausente, vegetariano, vegano, sem glúten, sem lactose; geração, troca, escala, estimativa</td><td class="ok">11/11</td></tr>
+<tr><td>Compras, estoque e preços: unidades, consolidação, desconto, embalagens, regeneração, WhatsApp, cálculos financeiros, comparação, validade</td><td class="ok">14/14</td></tr>
+<tr><td>Treino e atividades: divisões, equipamentos, dor, progressão, MET, frequência</td><td class="ok">10/10</td></tr>
+<tr><td>Regressão dos módulos anteriores (E1/E2) e build de produção</td><td class="ok">ok</td></tr>
+<tr><td>Responsividade</td><td class="ok">capturas 390 e 1280 px</td></tr>
+<tr><td>Pendências da E2:
+<ul>
+  <li>e-mail chegou pelo SMTP próprio;</li>
+  <li>link aberto em outro navegador → corrigido;</li>
+  <li>token reutilizado recusado;</li>
+  <li><code>x-forwarded-for</code> forjado ignorado.</li>
+</ul></td><td class="ok">ok</td></tr></table>
+
+<h2>6. Estrutura atualizada do banco (0009–0014)</h2>
+<table><tr><th>Tabela</th><th>Dono</th><th>Destaques</th></tr>
+<tr><td><code>avaliacoes</code></td><td>perfil</td><td>só respostas; bloqueios recalculados no app; histórico</td></tr>
+<tr><td><code>refeicoes</code></td><td>perfil ou família</td><td>momento, horário, receita/descrição, porções, origem, feita_em</td></tr>
+<tr><td><code>mercados</code>, <code>precos</code>, <code>orcamentos</code></td><td>casa</td><td>preço com data; origem manual/compra</td></tr>
+<tr><td><code>estoque_itens</code>, <code>estoque_movimentos</code></td><td>casa</td><td><code>movimentar_estoque</code>; entrada inicial por gatilho</td></tr>
+<tr><td><code>listas_compras</code>, <code>lista_itens</code></td><td>casa</td><td>única por produto e unidade; partes manual, cardápio e estoque; <code>confirmar_compra</code></td></tr>
+<tr><td><code>treinos</code>, <code>treino_exercicios</code>, <code>sessoes_treino</code>, <code>sessao_series</code>, <code>atividades</code></td><td>perfil</td><td>séries, cargas, esforço, desconforto</td></tr></table>
+<p>"Perfil" significa a própria conta ou um dependente sob responsabilidade (<code>privado.posso_perfil</code>). "Casa" significa a família ou a conta de quem usa sozinho (<code>privado.posso_casa</code>).</p>
+
+<h2>7. Arquivos criados (A) e modificados (M)</h2>
+<p style="font-size:8.5pt">
+<b>Banco:</b> A <code>supabase/migrations/0009_avaliacao.sql</code> … <code>0014_treinos.sql</code>.<br>
+<b>Regras:</b> A <code>lib/avaliacao.ts</code>, <code>lib/cardapio.ts</code>, <code>lib/cardapioDados.ts</code>, <code>lib/compras.ts</code>, <code>lib/contexto.ts</code>, <code>lib/treino.ts</code>, <code>lib/treinoDados.ts</code>; M <code>lib/url.ts</code>.<br>
+<b>Telas:</b>
+A <code>app/(app)/avaliacao/*</code>, <code>app/(app)/compras/*</code>, <code>app/(app)/estoque/*</code>, <code>app/(app)/mercados/*</code>, <code>app/(app)/movimento/acoes.ts</code>, <code>movimento/treino/[id]/*</code>, <code>movimento/mobilidade/page.tsx</code>, <code>app/(app)/alimentacao/acoes.ts</code>, <code>app/auth/confirmar/route.ts</code>, <code>components/SeletorPerfil.tsx</code>;
+M <code>alimentacao/page.tsx</code>, <code>movimento/page.tsx</code>, <code>hoje/page.tsx</code>, <code>hoje/acoes.ts</code>, <code>mais/page.tsx</code>, <code>api/exportar/route.ts</code> (LGPD inclui dados da E3), <code>components/Navegacao.tsx</code>, <code>app/globals.css</code>.<br>
+<b>Testes:</b> A <code>tests/avaliacao</code>, <code>cardapio</code>, <code>compras</code>, <code>treino</code>, <code>rls-e3</code>; M <code>tests/url</code>, <code>rls-conteudo</code>.<br>
+<b>Scripts:</b> A <code>scripts/demo-e3.mjs</code> (só teste), <code>scripts/copiar-chave.ps1</code>.<br>
+<b>Documentos:</b> MINDMASTER, ROADMAP, STATUS, DATABASE, ARCHITECTURE, TESTS, SECURITY, CONTENT_POLICY, CHANGELOG.</p>
+
+<h2>8. Custos e dependências externas</h2>
+<ul>
+  <li><b>R$ 0,00 nesta etapa.</b> Supabase: plano grátis.</li>
+  <li>Hostinger: Web App no plano já existente.</li>
+  <li>E-mail <code>nao-responda@levvaup.com.br</code>: teste grátis de 12 meses com a renovação automática <b>desligada</b> (ativo até 30/11/2027), contratado com autorização do Vitor.</li>
+  <li>Sem IA, sem API paga e sem dependência npm nova.</li>
+</ul>
+
+<h2>9. Pendências e limitações</h2>
+<ul>
+  <li><span class="pend">Exercícios:</span> nenhum tem revisão profissional. Até haver, o usuário comum vê treino vazio; a montagem automática está pronta.</li>
+  <li><span class="pend">Imagens:</span> as fotos das posições inicial e final dos exercícios e da mobilidade ficam para o fim (decisão do Vitor). O conteúdo de mobilidade precisa ser escrito e revisado por profissional.</li>
+  <li><span class="pend">Receitas e alergênicos:</span> as receitas "Teste —" e os 21 alimentos publicados existem <b>só no teste</b> para demonstração. O conteúdo real depende da revisão profissional, e o campo de alergênicos precisa ser preenchido.</li>
+  <li><span class="pend">Quantidades da lista:</span> a TACO traz o alimento pronto (por exemplo, arroz cozido) e não traz fator de cocção. Converter para alimento cru exige uma tabela de rendimento revisada. Líquidos aparecem em gramas.</li>
+  <li><span class="pend">Refeição da família:</span> considera as restrições de quem gera e dos dependentes dessa pessoa. As avaliações de outros adultos não são lidas, por privacidade; eles podem trocar o prato.</li>
+  <li>Código de barras e nota fiscal: estrutura preparada, sem leitura implementada.</li>
+  <li>Login com Google e fotos: por último.</li>
+  <li>A senha do banco de teste apareceu no chat. Recomenda-se trocá-la.</li>
+</ul>
+
+<h2>10. Sugestões para a auditoria</h2>
+<ul>
+  <li>Definir quem revisa exercícios e mobilidade, e o fluxo de fotos, para destravar o M13 e o M15 para usuários comuns.</li>
+  <li>Revisar uma primeira leva de receitas reais, com alergênicos preenchidos.</li>
+  <li>Avaliar uma tabela de rendimento (cru × cozido) para a lista de compras.</li>
+</ul>
+<p class="sub">Commit e tag <code>etapa-03</code>. E4 e E5 não foram iniciadas. Aguardando auditoria externa.</p>
+</body>
+</html>

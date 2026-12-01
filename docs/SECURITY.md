@@ -47,7 +47,14 @@ Dados de saúde são **sensíveis** (LGPD). Segurança e privacidade valem desde
 ## Testes de segurança obrigatórios (E1)
 Ver `TESTS.md`: isolamento entre contas (6), entre famílias, admin × adultos, compartilhamento, dependentes × responsáveis, convites (e-mail errado, expirado, reuso, já em família), fotos, recuperação de senha, exclusão, exportação, limite de tentativas, redirects atrás do proxy.
 
+## E3 — regras de segurança e privacidade
+- Dados de saúde (avaliação, refeições pessoais, treinos, sessões, atividades) só para o dono ou para o responsável pelo dependente; o admin familiar não vê os de outros adultos.
+- Itens compartilhados (lista, estoque, mercados, preços, refeição da família) não carregam dado de saúde, alergia nem quem pediu.
+- Bloqueios recalculados a cada leitura a partir das respostas; não há coluna de bloqueio que possa ser forjada.
+- Estoque e preço de compra só mudam por funções do banco que conferem a casa; a confirmação de compra é idempotente.
+- Sintomas relevantes suspendem sugestões de exercício; dor persistente tira exercícios da região; menores e gestantes sem metas de peso, restrição calórica ou jejum.
+
 ## Dívidas conhecidas
-- IP real atrás do proxy da Hostinger: confirmar o cabeçalho na publicação.
+- IP real atrás do proxy: resolvido em 2026-12-01 (`x-real-ip`).
 - Usuário pode alterar a própria data de nascimento direto no banco (idade é autodeclarada); reavaliar na M05.
 - Termos e Privacidade sem revisão jurídica.
