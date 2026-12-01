@@ -84,3 +84,31 @@ if (mem) {
     console.log(`ok: ${linhas.length} preços fictícios`);
   }
 }
+
+// Exercícios de DEMONSTRAÇÃO (rascunho, sem orientações): só a classificação óbvia de grupos e equipamentos,
+// para a montagem por divisão funcionar na prévia da equipe de conteúdo. Continuam não publicados e sem revisão.
+const CLASSE = {
+  "Agachamento livre": [["Quadríceps", "Glúteos"], ["Peso do corpo"], "peso-corporal"],
+  "Flexão de braço na parede": [["Peitoral", "Tríceps", "Ombros"], ["Parede"], "peso-corporal"],
+  "Prancha abdominal": [["Abdômen", "Oblíquos"], ["Colchonete"], "peso-corporal"],
+  "Ponte de glúteos": [["Glúteos", "Posteriores da coxa"], ["Colchonete"], "peso-corporal"],
+  "Elevação de panturrilha": [["Panturrilhas"], ["Degrau"], "peso-corporal"],
+  "Remada com elástico": [["Dorsais", "Bíceps"], ["Elástico"], "elasticos"],
+  "Afundo": [["Quadríceps", "Glúteos"], ["Peso do corpo"], "peso-corporal"],
+  "Alongamento de posteriores da coxa": [["Posteriores da coxa"], ["Colchonete"], "alongamentos"],
+  "Mobilidade de ombros com bastão": [["Ombros"], ["Bastão"], "mobilidade-ombros"],
+  "Marcha estacionária": [["Quadríceps", "Panturrilhas"], ["Peso do corpo"], "baixo-impacto"],
+};
+const { data: grupos } = await db.from("grupos_musculares").select("id, nome");
+const { data: equips } = await db.from("equipamentos").select("id, nome");
+const { data: catsEx } = await db.from("categorias").select("id, slug").eq("tipo", "exercicio");
+for (const [nome, [gs, eqs, slug]] of Object.entries(CLASSE)) {
+  const { data: e } = await db.from("exercicios").select("id, status").eq("nome", nome).eq("demonstracao", true).maybeSingle();
+  if (!e) continue;
+  const { count } = await db.from("exercicio_grupos").select("exercicio_id", { count: "exact", head: true }).eq("exercicio_id", e.id);
+  if (count) continue;
+  await db.from("exercicio_grupos").insert(gs.map((g, i) => ({ exercicio_id: e.id, grupo_id: grupos.find((x) => x.nome === g).id, principal: i === 0 })));
+  await db.from("exercicio_equipamentos").insert(eqs.map((q) => ({ exercicio_id: e.id, equipamento_id: equips.find((x) => x.nome === q).id })));
+  await db.from("exercicios").update({ categoria_id: catsEx.find((c) => c.slug === slug)?.id ?? null }).eq("id", e.id);
+}
+console.log("ok: exercícios de demonstração classificados");

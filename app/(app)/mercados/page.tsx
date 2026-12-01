@@ -25,7 +25,7 @@ export default async function Page() {
     ctx.supabase.from("orcamentos").select("tipo, inicio, valor").eq(ctx.filtroCasa[0], ctx.filtroCasa[1]).in("inicio", [sem, mes]),
     carregarCandidatas(ctx.supabase),
     ctx.supabase.from("refeicoes").select("receita_id, porcoes").gte("data", sem).lte("data", semFim).not("receita_id", "is", null),
-    ctx.supabase.from("substituicoes").select("alimento_id, substituto_id, substituto:alimentos!substituicoes_substituto_id_fkey(nome)"),
+    ctx.supabase.from("substituicoes").select("alimento_id, substituto_id, substituto:alimentos!substituto_id(nome)"),
   ]);
   const precos = ((precosDb ?? []) as unknown as LinhaPreco[]).map((p) => ({ ...p, preco: Number(p.preco), quantidade: Number(p.quantidade) }));
   const porChave = new Map<string, LinhaPreco[]>();
