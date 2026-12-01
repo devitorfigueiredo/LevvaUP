@@ -53,3 +53,34 @@ for (const [titulo, slug, porcoes, itens] of RECEITAS) {
   if (e3) throw e3;
 }
 console.log(`ok: ${Object.keys(ALIMENTOS).length} alimentos publicados, ${RECEITAS.length} receitas de teste`);
+
+// Preços FICTÍCIOS (dois mercados de teste) para a família da conta fictícia Ana: só para demonstrar o M11.
+const { data: lista } = await db.auth.admin.listUsers({ perPage: 200 });
+const ana = lista.users.find((u) => u.email === "ana.teste@example.com");
+const { data: mem } = ana ? await db.from("membros").select("familia_id").eq("user_id", ana.id).maybeSingle() : { data: null };
+if (mem) {
+  const f = mem.familia_id;
+  const merc = {};
+  for (const nome of ["Mercado Teste A", "Mercado Teste B"]) {
+    let { data: m } = await db.from("mercados").select("id").eq("familia_id", f).eq("nome", nome).maybeSingle();
+    if (!m) ({ data: m } = await db.from("mercados").insert({ familia_id: f, nome, tipo: "mercado" }).select("id").single());
+    merc[nome] = m.id;
+  }
+  const { count } = await db.from("precos").select("id", { count: "exact", head: true }).eq("familia_id", f).eq("origem", "manual");
+  if (!count) {
+    // [ref, preço A, preço B, embalagem g] — valores inventados para teste, não são preços reais.
+    const P = [[53, 1.2, 1.1, 50], [488, 12, 13.5, 600], [182, 6, 5.5, 1000], [7, 5, 4.6, 250], [458, 5.2, 4.9, 1000], [226, 7, 8, 1000],
+      [561, 8, 7.2, 1000], [410, 22, 20, 1000], [78, 3, 3.5, 200], [157, 7, 6.5, 1000], [109, 5, 4.5, 1000], [70, 6, 6.4, 1000],
+      [377, 45, 42, 1000], [91, 5.5, 5, 1000], [112, 4, 3.8, 1000], [448, 3.5, 3.2, 170], [222, 9, 10, 1000], [589, 12, 11, 100],
+      [214, 4.5, 4, 1000], [301, 38, 35, 1000]];
+    const linhas = [];
+    for (const [ref, a, b, g] of P) {
+      const { data: al } = await db.from("alimentos").select("nome, categorias(slug)").eq("id", ids[ref]).single();
+      const base = { familia_id: f, chave: `a:${ids[ref]}`, nome: al.nome, categoria: "mercearia", quantidade: g, unidade: "g", origem: "manual" };
+      linhas.push({ ...base, mercado_id: merc["Mercado Teste A"], preco: a, data: "2026-11-25" }, { ...base, mercado_id: merc["Mercado Teste B"], preco: b, data: "2026-11-28" });
+    }
+    const { error } = await db.from("precos").insert(linhas);
+    if (error) throw error;
+    console.log(`ok: ${linhas.length} preços fictícios`);
+  }
+}
