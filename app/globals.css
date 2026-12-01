@@ -281,3 +281,21 @@ li { margin-bottom: var(--e2); }
 .grade-fotos { display: grid; gap: var(--e3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .grade-fotos figure { margin: 0; }
 .grade-fotos figcaption { font-size: 0.875rem; color: var(--cor-mudo); text-align: center; margin-top: var(--e1); }
+
+/* E3 */
+.opcoes.lista { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.opcoes.lista label { justify-content: flex-start; text-align: left; padding: var(--e1) var(--e2); font-weight: 500; }
+.alerta { border-left: 4px solid var(--cor-perigo, #b42318); padding: var(--e2) var(--e3); background: var(--cor-cartao); border-radius: var(--raio); margin: 0 0 var(--e3); }
+.dica { color: var(--cor-mudo); font-size: 0.875rem; margin: 0 0 var(--e3); }
+.linha-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; margin: var(--e2) 0; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.tabela th, .tabela td { text-align: left; padding: var(--e1) var(--e1); border-bottom: 1px solid var(--cor-campo); vertical-align: top; }
+.tabela td.num, .tabela th.num { text-align: right; white-space: nowrap; }
+.rolagem { overflow-x: auto; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--cor-campo); }
+.chip.perigo { background: #fde2e1; color: #8a1c13; }
+.chip.aviso { background: #fff1c2; color: #6b4e00; }
+.chip.ok { background: #dff3e4; color: #1d5a2c; }
+.form-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--e2); align-items: end; }
+.form-linha p { margin: 0; }
+details.card summary { cursor: pointer; font-weight: 600; min-height: var(--toque); display: flex; align-items: center; }

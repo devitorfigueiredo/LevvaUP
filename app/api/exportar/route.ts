@@ -21,6 +21,13 @@ export async function GET() {
   }
   const { data: dependentes, error: eDep } = await supabase.from("dependentes").select("nome, nascimento").order("nome");
   if (eDep) return erroExport();
+  // E3: dados pessoais meus e dos dependentes sob minha responsabilidade (RLS decide o que volta).
+  const pessoais: Record<string, unknown[]> = {};
+  for (const t of ["avaliacoes", "refeicoes", "treinos", "sessoes_treino", "atividades"]) {
+    const { data, error } = await supabase.from(t).select("*");
+    if (error) return erroExport();
+    pessoais[t] = data ?? [];
+  }
   const admin = clienteAdmin();
   const { data: eventos } = await admin.from("audit_events").select("tipo, criado_em")
     .eq("user_id", user.id).order("criado_em", { ascending: true });
@@ -32,6 +39,7 @@ export async function GET() {
     perfil,
     familia,
     dependentes: dependentes ?? [],
+    ...pessoais,
     eventos: eventos ?? [],
   };
   return new NextResponse(JSON.stringify(corpo, null, 2), {

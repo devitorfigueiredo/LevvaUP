@@ -5,6 +5,7 @@ export const metadata = { title: "Mais" };
 
 const LINKS: { href: string; nome: string; icone: NomeIcone }[] = [
   { href: "/mais/perfil", nome: "Perfil", icone: "editar" },
+  { href: "/avaliacao", nome: "Avaliação individual", icone: "habito" },
   { href: "/mais/familia", nome: "Família", icone: "familia" },
   { href: "/mais/aparencia", nome: "Aparência", icone: "aparencia" },
   { href: "/mais/conta", nome: "Minha conta", icone: "conta" },

@@ -8,5 +8,5 @@ export async function escolherPerfil(formData: FormData) {
   const id = String(formData.get("perfil") ?? "");
   const jar = await cookies();
   jar.set(COOKIE_PERFIL, id.slice(0, 64), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
-  revalidatePath("/hoje");
+  revalidatePath("/", "layout"); // todas as telas que dependem do perfil escolhido
 }
