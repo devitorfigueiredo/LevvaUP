@@ -299,3 +299,8 @@ li { margin-bottom: var(--e2); }
 .form-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--e2); align-items: end; }
 .form-linha p { margin: 0; }
 details.card summary { cursor: pointer; font-weight: 600; min-height: var(--toque); display: flex; align-items: center; }
+@media print {
+  .nav, .nao-imprimir, .seletor-perfil { display: none !important; }
+  .conteudo { padding: 0; max-width: none; }
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}

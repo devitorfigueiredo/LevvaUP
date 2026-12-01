@@ -8,6 +8,7 @@ import { Preferencias } from "./Preferencias";
 const ITENS: { href: string; nome: string; icone: NomeIcone }[] = [
   { href: "/hoje", nome: "Hoje", icone: "hoje" },
   { href: "/alimentacao", nome: "Alimentação", icone: "alimentacao" },
+  { href: "/compras", nome: "Compras", icone: "compras" },
   { href: "/movimento", nome: "Movimento", icone: "movimento" },
   { href: "/evolucao", nome: "Evolução", icone: "evolucao" },
   { href: "/mais", nome: "Mais", icone: "mais" },
